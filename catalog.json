@@ -300,8 +300,12 @@
       }
     },
     "feature-agents-store": {
-      "description": "Feature implementation — skills for building specific product features end-to-end, e.g. an AI \"digital salesperson\" that maps user intent (chat + generated action buttons) to the product's real features/services, with per-user preference memory and a cross-user plot library",
+      "description": "Feature implementation — skills for building specific product features end-to-end, e.g. an AI \"digital salesperson\" that maps user intent (chat + generated action buttons) to the product's real features/services, with per-user preference memory and a cross-user plot library, and a conversational AI agent added level by level (text chat, voice, lip-synced face, or realistic video avatar) with optional knowledge base, web search, MCP servers, and actions, plus built-in guardrails",
       "agents": {
+        "conversational-agent-integrator": {
+          "title": "Conversational Agent Integrator",
+          "whenToUse": "When an application should let users talk with an AI agent, or an existing AI chat should be upgraded — scans the codebase for places an agent fits (or starts from scratch), learns the situation, and recommends a level with its cost: text chat, voice (scripted read-aloud or two-way conversation over OpenAI Realtime), a free lip-synced face, or a realistic video avatar (LiveKit with Anam, Simli, Tavus, Beyond Presence, bitHuman, or another provider). Optionally adds a knowledge base (RAG), web search, MCP servers, and actions that call the application's APIs, and always builds in guardrails (on-task, injection-resistant, moderated, confirmed actions, session and cost limits, kill switch). Keeps provider keys on the server, writes a setup guide, and walks the user through getting each key. Edits code only after the plan is approved"
+        },
         "user-intent-extractor": {
           "title": "User Intent Extractor",
           "whenToUse": "When building an in-app AI assistant, a \"tell us what you need\" entry point, smart onboarding, or any surface that should map a user's intent (via chat or generated action buttons) to the product's real features/services and offer the best fit — like a salesperson — instead of routing them through a fixed UI flow. Discovers the offering catalog and designs/implements three grounding layers: the offering registry, a per-user preference memory, and a curated cross-user plot library (the recurring intent-journeys the product sees over time), feeding an embedding-similarity matching pipeline with preference/plot-aware ranking"
