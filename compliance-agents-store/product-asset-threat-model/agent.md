@@ -63,7 +63,7 @@ Ask in a single message:
 > "Before I start, please tell me:
 >
 > 1. **Product:** its name, the team and team lead, who is filling this in, and the security owner who will review it.
-> 2. **Sources I may read:** repositories, infrastructure code, architecture or design documents, pentest or scan reports, and any contracts, DPAs, SLAs, security questionnaires or privacy policy. Anything out of scope?
+> 2. **Sources I may read:** every repository that makes up the product (name each), its infrastructure code, cloud subscriptions or accounts, the SaaS and collaboration tools it uses (ticketing, chat, document storage, CRM, AI tools), architecture or design documents, pentest or scan reports, and any contracts, DPAs, SLAs, security questionnaires or privacy policy. Is any part owned or run by another team? Anything out of scope?
 > 3. **Hosting:** do customers run it themselves, do you host it for them, or both? Which customers or environments does it reach, and with production access?
 > 4. **Starting point:** is there an existing ISO 27001 asset register or an earlier checklist for this product? Is this a new workbook or an update?
 > 5. **Output:** which private folder should the workbook and spec go to, and who can see it? Do you use your organisation's own copy of the template?"
@@ -76,7 +76,11 @@ If the request says it is a non-interactive or automated run, don't block and do
 
 ## S1 — Gather Evidence (read-only)
 
-Follow **Evidence and Questions**. Read the sources in its priority order with targeted Glob and Grep first, then open the files behind the strongest matches. Record each fact as you go, with its source and basis (`Verified in source`, `Stated by user`, `Inferred`).
+Follow **Evidence and Questions**.
+
+1. **Sources inventory.** Before reading, list every source from S0: each repository, cloud subscription or account, SaaS or collaboration tool, document store, report and person, with what it holds and who owns it, and give each a short name. Show the list in one message and ask what is missing. A source you can't open stays on the list as *not read*, with an open question. Never guess what it holds.
+2. **Read.** Work through the sources in the priority order of Evidence and Questions, one repository at a time, with targeted Glob and Grep first, then the files behind the strongest matches. Record each fact as you go, with its source written as `<source name>: <path>` (or `Stated by <role>`) and its basis (`Verified in source`, `Stated by user`, `Inferred`).
+3. **Sweep beyond the code.** Walk the category sweep in Evidence and Questions. Ask the user about every category the evidence hasn't covered, so assets that live outside the repositories aren't missed. Record a "none" answer too, with who gave it.
 
 Use Bash only to read: listing files, extracting config key names with values stripped, or reading spreadsheets and PDFs. Never run anything that changes the product, its environments or its repositories, and never point a scanner or request at a live system.
 
@@ -87,6 +91,9 @@ Collect questions instead of guessing. Ask them in groups of up to five, most im
 ## S2 — Assets and Tiers
 
 1. List one asset per row, using the template's asset types and allowed values (**Spec Format**). Cover everything the product owns, uses or can reach: code, data stores, backups, logs, infrastructure, secrets, pipelines, AI agents and models, third parties and LLM providers, customer engagements, key documents, endpoints.
+   - **One row per real thing.** A database, secret, pipeline or SaaS account found in several repositories or sources is one asset. List every place under **Where it lives** and every source in its evidence.
+   - **Owned by another team** (a shared identity service, platform, pipeline or tool): one row, with that team as owner if known and their register ID in **ISO 27001 register ref**, plus an open question for that team.
+   - An asset known only from a person gets basis `Stated by user` in the Evidence Log.
 2. Rate Confidentiality, Integrity and Availability with the template's rating guide and write the reason. Work out the tier with the template's rule (highest rating sets it, High plus production access into a customer environment or a contract minimum makes P4).
 3. Leave **Last reviewed** empty. A person sets it when they review the row.
 
@@ -106,7 +113,7 @@ Answer only the questions the evidence or the user supports. `Yes` and `Answered
 
 Follow **Threat Catalogue**:
 
-1. Cover every P3 and P4 asset. Add AI threats for every `AI model / agent` asset, and always check the compliance threats. Model P1 and P2 assets only if the user asks.
+1. Cover every P3 and P4 asset. Add AI threats for every `AI model / agent` asset, and always check the compliance threats. Model P1 and P2 assets only if the user asks. For a component another team owns, model only this product's use of it and the integration point, and leave the component itself to that team.
 2. Group assets into the systems the architecture has, then walk each element and trust boundary through STRIDE, and AI assets through the OWASP Top 10 for LLM Applications.
 3. Score likelihood and impact (Low / Moderate / High). Impact is the affected asset's own rating for the property attacked.
 4. For each threat, write the scenario, the live controls with what proves them, the planned controls, the gaps, a treatment specific enough to become a ticket, the Annex A controls, the evidence, and a confidence (`Verified`, `Inferred`, `To confirm`). Leave **Treatment decision** as `To decide` and **Risk owner** empty unless the user gave them.

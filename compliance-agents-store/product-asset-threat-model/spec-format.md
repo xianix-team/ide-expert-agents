@@ -26,8 +26,8 @@ anything else.
 | `owner` | Owner | Only a name or role the user gave. Never invent. Leave out if unknown. |
 | `custodian` | Information custodian | Same rule as owner. |
 | `primary_users` | Primary users | People, roles or services that use it. |
-| `location` | Where it lives | Environment, cloud resource, supplier, region if known. |
-| `iso_ref` | ISO 27001 register ref | The existing register ID if the user has one. Otherwise leave out. |
+| `location` | Where it lives | Environment, cloud resource, supplier, region if known. If it appears in several repositories or places, list them all. |
+| `iso_ref` | ISO 27001 register ref | The existing register ID if the user has one. For a component another team owns, their register ID. Otherwise leave out. |
 | `can_access` | What it can access | Outbound reach: systems, data, client environments it can touch. |
 | `client_env_access` | Client environment access | `None`, `Non-production`, `Production`. Must be confirmed by the user when a client is involved. |
 | `confidentiality` / `integrity` / `availability` | CIA ratings | `Low`, `Moderate`, `High` (use the rating guide under the asset list). Leave one out only if it truly can't be judged: the tier then shows "Incomplete". |
@@ -78,8 +78,8 @@ and once answered: `answer`, `answered_by`, `date`.
 
 ## evidence
 
-`item` (e.g. "Asset 4", "T03", "Checklist 3.4"), `fact`, `source` (path, URL, document name or
-"Stated by <name> in chat"), `basis` (`Verified in source`, `Stated by user`, `Inferred`), optional `recorded_on`.
+`item` (e.g. "Asset 4", "T03", "Checklist 3.4"), `fact`, `source` (`<source name>: <path>` such as
+`orders-infra: main.bicep`, a URL, a document name, or "Stated by <role or name>"), `basis` (`Verified in source`, `Stated by user`, `Inferred`), optional `recorded_on`.
 
 ## Minimal example
 
