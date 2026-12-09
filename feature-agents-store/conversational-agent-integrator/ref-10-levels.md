@@ -1,6 +1,6 @@
 # Reference — How Each Level Is Built
 
-These patterns have run in real products. The code is illustrative (JavaScript/TypeScript, because the browser side is always JavaScript); translate the server parts into the user's stack. Model names, voices, and endpoints are examples — confirm them in S7.
+These are the implementation patterns for each level. The code is illustrative (JavaScript/TypeScript, because the browser side is always JavaScript); translate the server parts into the user's stack. Model names, voices, and endpoints are examples — confirm them in S7.
 
 The rule behind every level: **the provider's real API key stays on the server.** The browser gets a short-lived token, or talks only to the product's own backend.
 
@@ -29,7 +29,7 @@ Both 2a and 2b share the connection. The browser opens a WebRTC connection direc
 
 ### Server: mint the ephemeral secret
 
-`POST /api/agent/voice-token`, behind auth. The server, not the client, fixes the model, voice, instructions, and tools.
+`POST /api/agent/voice-token`, behind auth and rate-limited per user. The server sets the model, voice, instructions, and tools **when it mints the secret** — but see "Who controls the session" below: after that, the browser can change them.
 
 ```js
 // Illustrative — translate to the user's backend.
@@ -62,6 +62,28 @@ return { clientSecret: value, expiresAt: expires_at };          // return only t
 
 Never forward the whole response: it echoes the session config, which can include MCP headers or tokens.
 
+### Who controls the session — read before choosing 2a or browser-direct 2b
+
+Whoever holds the ephemeral secret controls the session: over the `oai-events` data channel they can send `session.update` and `response.create` with any instructions, and they decide when the call ends. On these paths a modified browser can therefore:
+
+- remove or rewrite the instructions — the guardrails that live only in instructions (B2–B5, and the confirmation step in B9), and the 2a "word for word" rule;
+- skip the moderation relay and the strike policy (B6 server check, B7);
+- ignore the session cap and keep the call open on the application's bill until the secret's or the provider's own limit.
+
+What still holds on the server: authentication and per-user rate limits on minting, the secret's short lifetime, the daily session quota, and permission checks on every relayed tool call. The person bypassing the guardrails only affects their own session, so the realistic risks are cost (using the application's key as a free voice or chatbot), off-brand output under the application's name, and skipped confirmations — not exposure of other users' data, as long as tools check permissions server-side.
+
+Choose the path by that:
+
+| Use browser-direct (2a, 2b-direct) only when | Otherwise use |
+|---|---|
+| Users are signed in; no tools change data; the guardrails that matter can be instruction-level for that user's own session; cost is bounded by the mint rate limit, daily quota, and a short secret lifetime | 2b via LiveKit (instructions, moderation, tools, and the cap all run in the server-side worker), or server-side control of the call if S7 confirms it's available |
+
+Anonymous or public users, regulated domains (health, legal, finance), children, and tools that change data → LiveKit path.
+
+**Check in S7:** whether OpenAI currently supports server-side control of a browser WebRTC call — the backend attaching to the same call (for example by the `call_id` returned when the call is created) to watch events, send `session.update`, and hang up. If it does, use it to keep instructions, moderation, and the session cap on the server, and say so in the plan. Don't assume it from this note; follow the current docs.
+
+**Cost control on these paths** is the server's: the per-user mint rate limit, the daily session quota (B11), and the secret's lifetime (keep it short — it bounds how long a new call can be started, not how long it runs). State this in the setup guide's "Costs and limits".
+
 ### Browser: connect
 
 ```js
@@ -92,7 +114,7 @@ OpenAI also documents a newer browser path (GPT-Live, `/v1/live/sessions`, where
 
 ### 2a — scripted, speak-only
 
-Use when the app decides every line (fixed questions, guided steps, reading generated content aloud) and the voice must never improvise.
+Use when the app decides every line (guided steps, announcements, reading generated content aloud) and the voice must never improvise.
 
 - Session: `output_modalities: ["audio"]`, `turn_detection: null`, `transcription: null`, receive-only audio.
 - Speak each line as an **out-of-band response** with its own instructions, so the model has no conversation to reply to:
@@ -118,7 +140,7 @@ function speak(text, id) {
 
 - Track start (`response.created` or the first audio event) and end (`response.done`, matched by `response.metadata.utterance`).
 - Barge-in: on user interruption, send `response.cancel` and pause the audio element; ignore late events from the cancelled utterance.
-- Repeat the read-aloud rule in three places — the minted session, a `session.update` after the data channel opens, and each `response.create` — so one improvised "Sure!" can't slip through.
+- Repeat the read-aloud rule in three places — the minted session, a `session.update` after the data channel opens, and each `response.create` — so one improvised "Sure!" can't slip through. This stops the model drifting; it does not stop a modified browser, which can send any text (see "Who controls the session").
 - **Fallback:** if Realtime fails, call a server TTS endpoint (e.g. `POST /api/agent/tts` → OpenAI speech, MP3) and play it; route it through the same audio analyser so a 3a face still moves.
 - **Hearing the user:** 2a doesn't send the mic to the provider. If the app needs the user's words, either record the answer and transcribe it on the server (e.g. `POST /api/agent/transcribe` → a transcription model), or use the browser `SpeechRecognition` API (Chromium only — offer a typed fallback).
 
@@ -148,14 +170,16 @@ dc.send(JSON.stringify({ type: "conversation.item.create",
 dc.send(JSON.stringify({ type: "response.create" }));
 ```
 
-- Moderation: send each completed user transcript to a server moderation endpoint; on a strike, the browser shows the warning or ends the session as the server instructs.
-- End the session on the cap from S6, and on tab close.
+- Moderation: send each completed user transcript to a server moderation endpoint; on a strike, the browser shows the warning or ends the session as the server instructs. This is client-enforced — a modified browser can skip it — unless S7 confirmed server-side control of the call.
+- End the session on the cap from S6, and on tab close. Also client-enforced on this path; the server-side limits are the mint rate limit and the daily quota.
 
 ---
 
 ## Level 3a — low-cost face (lip-synced portrait)
 
 No avatar provider. A portrait image (an illustration or a licensed or generated photo the user owns) with a drawn mouth, eyes, and brows overlaid, moved by the agent's audio. Works with 2a and 2b, and with the TTS fallback.
+
+The numbers below are starting values. Tune them by watching the face speak with the voices you'll use.
 
 1. Connect a Web Audio `AnalyserNode` (FFT 2048, smoothing ~0.7) to the remote audio stream (`audioContext.createMediaStreamSource(stream)`), or to an `<audio>` element via `createMediaElementSource` for the fallback.
 2. Each animation frame: compute the RMS from time-domain data; split the spectrum into low / mid / high bands (e.g. cut at 8% and 35% of the bins) and take each band's share.
@@ -220,7 +244,7 @@ async def entrypoint(ctx: JobContext):
 
 **Instructions** — build them in layers, highest priority first: the guardrail rules (`ref-50-guardrails.md`) → the persona's role and behaviour → the knowledge base if inline, or the rules for when to call the search tool → user context (`The user's name is <name>; use it naturally, and tell them if they ask`). Putting the user's name in the instructions — not only in the greeting — stops the agent "forgetting" it later.
 
-**Session lifecycle** — each of these has caused real production problems when missing:
+**Session lifecycle** — build all of these; each one prevents a common failure:
 
 1. **Greet when the user is ready.** The browser sends a `CLIENT_READY` data message once its tracks are attached; the worker waits for it (with a ~8 s timeout), then has the agent greet — otherwise the first words play before the user can hear them.
 2. **Leave when the user leaves.** The room's `disconnected` event fires only when the worker itself drops. Listen for `participant_disconnected`, and when no human participant remains (ignore the avatar's identity), disconnect — otherwise the avatar keeps the room alive and keeps billing.
@@ -246,7 +270,7 @@ Use the LiveKit client SDK (`livekit-client`, or its React components if the app
 
 ### Anam without LiveKit (alternative)
 
-Anam also has a browser SDK (`@anam-ai/js-sdk`) that needs no LiveKit or worker: the server mints an Anam session token (`POST https://api.anam.ai/v1/auth/session-token` with a persona config), and the browser streams the persona into a video element. Anam then runs speech, the LLM, and the voice itself (or a custom LLM you register). Simpler to host, but the conversation and tools move into Anam's pipeline, and this path hasn't been proven in the way the LiveKit path has. Offer it when hosting a worker is a problem; verify the details in S7.
+Anam also has a browser SDK (`@anam-ai/js-sdk`) that needs no LiveKit or worker: the server mints an Anam session token (`POST https://api.anam.ai/v1/auth/session-token` with a persona config), and the browser streams the persona into a video element. Anam then runs speech, the LLM, and the voice itself (or a custom LLM you register). Simpler to host, but the conversation and tools move into Anam's pipeline. Offer it when hosting a worker is a problem; verify the details in S7.
 
 ---
 

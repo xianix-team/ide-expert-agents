@@ -54,8 +54,9 @@ Write this at the path agreed in S0, filled with the real choices. No real value
 # Conversational Agent — Setup
 
 _Generated <date> by `conversational-agent-integrator`._
+_Status: <Built | To build — written from the approved plan; the Run locally and Guardrails test steps are pending until it's built>_
 
-## What was added
+## What was added (or: What will be added)
 - <surface> → level <n> (<variant/provider>)
 - Capabilities: <knowledge base / web search / MCP / actions, or none>
 
@@ -77,7 +78,9 @@ _Generated <date> by `conversational-agent-integrator`._
 <how to add documents and re-run ingestion — or "not used">
 
 ## Costs and limits
-<what is billed per minute or per call, the caps set (session length, concurrency), and where to watch usage — with the date prices were checked>
+<what is billed per minute or per call, the caps set (session length, concurrency, per-user mint rate limit, daily session quota), and where to watch usage — with the date prices were checked>
+<2a or browser-direct 2b: say that the session cap is enforced by the browser, and that the real cost controls are the server's per-user mint rate limit, daily session quota, and short secret lifetime — unless server-side control of the call was set up>
+<the guardrails that are client-enforced on this path, from ref-50, or "none">
 
 ## Deploying
 <what must run where: token endpoint, worker process, CSP hosts to allow, HTTPS for the mic>

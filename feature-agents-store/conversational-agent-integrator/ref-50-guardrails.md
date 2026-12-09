@@ -31,6 +31,22 @@ Recommend all of them. If the user drops one, explain what it protects against a
 | B12 | **Can be switched off** | Server | A setting or feature flag that disables the agent (and falls back to the normal UI) without a redeploy. |
 | B13 | **Leaves an audit trail** | Server | Logs session start and end, tool calls (name, success or failure, who), moderation hits, and errors — never keys or full personal data. |
 
+### On the browser-direct paths (2a and 2b-direct)
+
+There the browser holds the session (`ref-10-levels.md`, "Who controls the session"), so a modified browser can bypass anything that isn't on the server. Tell the user which guardrails become client-enforced, and route by it in S3:
+
+| Guardrail | On 2a / 2b-direct |
+|---|---|
+| B2, B3, B4, B5 (instruction-level) | **Client-enforced only** — the browser can replace the instructions. |
+| B6 moderation, B7 strikes | **Client-enforced only** — the browser relays transcripts and acts on strikes. |
+| B9 confirmation | **Client-enforced only** — the server's permission check still holds. |
+| B11 session length | **Client-enforced only.** Server-enforced: per-user mint rate limit, daily session quota, short secret lifetime. |
+| B12 kill switch | Server-enforced for new sessions (minting stops); an open call runs until it ends. |
+| B13 audit trail | Server sees only mints, relayed tool calls, and relayed moderation. |
+| B1, B8, B10 (logs and storage) | Unchanged. |
+
+If S7 confirms OpenAI supports server-side control of the call, use it, and the client-only rows move back to the server. Otherwise, when any client-only row is unacceptable for the situation — anonymous users, regulated domains, children, tools that change data — use the LiveKit path.
+
 ### Template for the instructions
 
 Adapt to the persona and S5 decisions; keep it short and specific.

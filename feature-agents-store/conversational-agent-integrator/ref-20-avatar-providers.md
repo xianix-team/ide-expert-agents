@@ -6,7 +6,7 @@ This list is from the LiveKit Agents avatar docs (checked December 2026). Provid
 
 | Provider | Python plugin | Node plugin | Keys | Face comes from | Notes |
 |---|---|---|---|---|---|
-| Anam | `livekit-plugins-anam` | `@livekit/agents-plugin-anam` | `ANAM_API_KEY`, avatar id | Stock gallery or custom avatar id | Proven in production use. Also has a browser SDK that needs no LiveKit. Publishes per-minute pricing with a small free tier. |
+| Anam | `livekit-plugins-anam` | `@livekit/agents-plugin-anam` | `ANAM_API_KEY`, avatar id | Stock gallery or custom avatar id | Also has a browser SDK that needs no LiveKit. Publishes per-minute pricing with a small free tier. |
 | Beyond Presence | `livekit-plugins-bey` | `@livekit/agents-plugin-bey` | `BEY_API_KEY` | Avatar id (has a default) | |
 | bitHuman | `livekit-plugins-bithuman` | — | `BITHUMAN_API_SECRET` | `.imx` model file, an image, or avatar id | Can render locally from a model file (uses the worker's CPU) — an option when per-minute cloud cost or data residency matters. |
 | D-ID | `livekit-plugins-did` | `@livekit/agents-plugin-did` | `DID_API_KEY` | D-ID agent id (expressive presenter) | |
@@ -14,7 +14,8 @@ This list is from the LiveKit Agents avatar docs (checked December 2026). Provid
 | LiveAvatar (HeyGen) | `livekit-plugins-liveavatar` | — | `LIVEAVATAR_API_KEY`, avatar id | Avatar id | |
 | Simli | `livekit-plugins-simli` | — | `SIMLI_API_KEY`, face id | Face id | |
 | Tavus | `livekit-plugins-tavus` | `@livekit/agents-plugin-tavus` | `TAVUS_API_KEY` | Face/replica id (has a stock default) | |
-| Others listed by LiveKit | Avatario, AvatarTalk, Keyframe, Protoface, Runway, Spatius, Synthesia, TruGen | some | per provider | per provider | Check the LiveKit page for each. Spatius renders in the browser and needs its own client SDK. |
+
+LiveKit also lists Avatario, AvatarTalk, Keyframe, Protoface, Runway, Spatius, Synthesia, and TruGen; check their pages in S7 if none above fits. (Spatius renders in the browser and needs its own client SDK.)
 
 ## How to shortlist
 

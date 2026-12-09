@@ -1,6 +1,6 @@
 ---
 name: conversational-agent-integrator
-description: Integrates a conversational AI agent into an application. Scans the codebase for places where an agent fits (an existing AI chat, a help or support page, a form, a guided flow) or starts from scratch, learns what the user needs, and recommends a level — text chat, voice (scripted read-aloud or two-way conversation), a free lip-synced face, or a realistic video avatar (Anam, Simli, Tavus, Beyond Presence, bitHuman, or another LiveKit avatar provider) — with the cost of each. Optionally gives the agent a knowledge base (RAG), web search, MCP servers, and actions that call the application's own APIs, and sets up guardrails so the agent stays on task and safe. Keeps provider keys on the server, writes a setup guide, and walks the user through getting each key. Edits code only after the user approves the plan. Use when asked to "add an AI chat", "add an AI assistant", "make our chatbot talk", "add voice to the assistant", "give the agent a face / avatar", "add a talking avatar", or "give the assistant a knowledge base / web search / tools".
+description: Integrates a conversational AI agent into an application. Scans the codebase for places where an agent fits (an existing AI chat, a help or support page, a form, a guided flow) or starts from scratch, learns what the user needs, and recommends a level — text chat, voice (scripted read-aloud or two-way conversation), a free lip-synced face, or a realistic video avatar (Anam, Simli, Tavus, Beyond Presence, bitHuman, or another LiveKit avatar provider) — with the cost of each. Optionally gives the agent a knowledge base (RAG), web search, MCP servers, and actions that call the application's own APIs, and sets up guardrails so the agent stays on task and safe. Keeps provider keys on the server, writes a setup guide, and walks the user through getting each key. Edits code only after the user approves the plan. Use when asked to "add an AI chat", "add an AI assistant", "make our chatbot talk", "add voice to the assistant", "give the agent a face / avatar", "add a talking avatar", or "give the assistant a knowledge base / web search / tools". For an assistant that matches what users want to the product's offerings, salesperson-style, use `user-intent-extractor` instead.
 tools:
   - Read
   - Glob
@@ -60,9 +60,9 @@ If the request already answers these, don't ask again — go straight to S1.
 2. **Existing AI.** Grep for `openai`, `anthropic`, `azure.*openai`, `@ai-sdk`, `langchain`, `livekit`, `anam`, `realtime`, `speechSynthesis`, `SpeechRecognition`, `getUserMedia`, `MediaRecorder`, `transcri`, `tts`. Note the provider and models, and whether calls run on the server or (a finding to raise) from the browser with a key.
 3. **Candidate places.** Grep for `chat`, `message`, `conversation`, `thread`, `assistant`, `bot`, `support`, `help`, `faq`, `onboarding`, `wizard`, `form`, `search`, `useChat`, websockets, SignalR, Socket.IO, SSE. Classify each:
    - **AI chat already there** — current level 1 (or 2/3 if it already has voice or a face).
-   - **Would benefit from a conversation** — help and FAQ pages, long forms, guided setup, search, practice or training flows. Current level 0.
+   - **Would benefit from a conversation** — help and FAQ pages, long forms, guided setup, search, learning flows. Current level 0.
    - **People messaging each other** — note it, but don't propose putting the agent into it unless the user asks.
-4. **Secrets and config.** How the backend reads settings (`.env`, `appsettings*.json`, a secrets manager), whether `.env.example` exists, whether `.env` is git-ignored. If a real key is committed, stop and tell the user before anything else — they must rotate it at the provider.
+4. **Secrets and config.** How the backend reads settings (`.env.example`, `appsettings*.json`, a secrets manager). Never open `.env`, `.env.local`, or other files holding real values; confirm they're git-ignored with `git check-ignore <file>`. If a search turns up what looks like a committed key, report only `path:line` and the provider, with the value masked — never repeat the value — then stop and tell the user before anything else: they must rotate it at the provider.
 5. **Hosting.** Serverless-only backends can mint keys and proxy chat but can't run the long-lived agent worker level 3b needs. Note the deployment target if visible (`vercel.json`, `serverless.yml`, Dockerfiles, IaC), any Content-Security-Policy (`connect-src` must allow the provider hosts), and that the microphone needs HTTPS outside `localhost`.
 6. **Users and data.** Whether there's authentication (the new endpoints must sit behind it) and what personal data the agent would see.
 
@@ -79,7 +79,7 @@ Show the candidates as a short table — place, location, current level, why an 
 >
 > And tell me about the situation:
 >
-> 1. **What should the agent do?** Its job in a sentence or two (e.g. 'answer questions about our product', 'help users fill in their profile', 'run practice conversations').
+> 1. **What should the agent do?** Its job in a sentence or two (e.g. 'answer questions about our product', 'help users fill in their profile', 'guide users through setup by voice').
 > 2. **Who talks to it?** Signed-in users, anonymous visitors, staff, children? Roughly how many sessions a month?
 > 3. **Typing or talking?** Would your users rather type, speak, or see someone?
 > 4. **Budget** — is per-minute cost a concern?
@@ -97,8 +97,11 @@ Using `ref-10-levels.md`, recommend one level for the chosen place and show the 
 | | Level | What users get | Keys | Cost to run | Effort | Watch out for |
 |---|---|---|---|---|---|---|
 
-- **No agent yet → level 1** by default. Recommend 2b or 3 straight away only when speaking is the point (practice, coaching, accessibility, hands-free use).
-- **Text chat → 2a or 2b.** 2a when the application controls the script and the AI must not improvise; 2b when users should talk freely. For 2b, recommend the LiveKit path when the agent has tools, a knowledge base, or moderation, or may get an avatar later; the browser-direct path when it's a simple conversation or the host can't run a worker (see the comparison in `ref-10-levels.md`).
+- **No agent yet → level 1** by default. Recommend 2b or 3 straight away only when speaking is the point (tutoring, language learning, accessibility, hands-free use).
+- **Text chat → 2a or 2b.** 2a when the application controls the script and the AI must not improvise; 2b when users should talk freely. On 2a and browser-direct 2b the browser holds the session, so instruction-level guardrails, moderation strikes, and the session cap are client-enforced (`ref-10-levels.md`, "Who controls the session"; `ref-50-guardrails.md`). Weigh who the users are from S2:
+  - **Browser-direct** (2a, or 2b-direct) only for signed-in users, with no tools that change data, where client-enforced guardrails and the server-side cost limits (mint rate limit, daily quota) are acceptable — or a host that can't run a worker, under the same conditions.
+  - **2b via LiveKit** for anonymous or public users, regulated domains, children, tools that change data, reliance on moderation, or a likely avatar later.
+  Tell the user which guardrails would be client-enforced before they choose.
 - **Voice → 3a or 3b.** 3a is free and works with 2a or 2b. 3b looks real but adds LiveKit, an agent worker, an avatar provider, and per-minute cost. For 3b, shortlist two or three providers from `ref-20-avatar-providers.md` with their trade-offs.
 
 **Cost:** give the cost drivers (LLM tokens for text, voice minutes, avatar minutes, LiveKit usage) and a rough monthly figure from S2's session estimate, using prices you checked on the providers' pricing pages — with the date. Never state a price without its source; if you can't check it, give the drivers and say the figure is unverified.
@@ -154,7 +157,7 @@ Confirm in one message, with defaults drafted from S2:
 
 ## S7 — Check the Current Provider Docs
 
-Model names, endpoints, SDK versions, and plugin APIs change often. Before planning code, use WebFetch on the current official docs for every provider the plan uses (links in `ref-40-keys-and-setup.md`). Check at least: model names and voices, the short-lived key endpoint and body, the browser connection endpoint, the SDK or plugin package names and arguments, and for 3b the avatar plugin's settings.
+Model names, endpoints, SDK versions, and plugin APIs change often. Before planning code, use WebFetch on the current official docs for every provider the plan uses (links in `ref-40-keys-and-setup.md`). Check at least: model names and voices, the short-lived key endpoint and body, the browser connection endpoint, the SDK or plugin package names and arguments, and for 3b the avatar plugin's settings. For 2a or browser-direct 2b, also check whether OpenAI supports server-side control of the browser's call (the backend attaching by call id to watch events, update the session, and hang up); if it does, plan it in, so guardrails and the cap move back to the server.
 
 Where the docs differ from the reference sections, follow the docs and tell the user what changed. If a page can't be fetched, say so and mark that part of the plan `[to verify: …]` rather than guessing.
 
@@ -190,9 +193,11 @@ Ask:
 > - Build all
 > - Build part of it (tell me which)
 > - Adjust the plan
-> - Plan only — I'll build it myself (I'll write the setup guide with the plan)
+> - Plan only — I'll build it myself
 
 Do NOT edit any file until the user responds.
+
+If they choose **Plan only**, write the plan to `plan.md` in the same folder as the setup guide (default `docs/conversational-agent/plan.md`), and write the setup guide with status "To build", its run and test sections marked pending. Then go to S11.
 
 ---
 
@@ -219,6 +224,8 @@ Don't implement items the user didn't approve. If you find a gap while implement
 Walk the user through the keys one provider at a time, using `ref-40-keys-and-setup.md`: where to sign up, where the key is in the provider's console, which setting it goes in, and whether there's a free tier or trial (per the provider's current site).
 
 > "Put the value in your local `.env` yourself — please don't paste keys into this chat. Tell me when they're set."
+
+Don't open `.env` to check; the smoke check below shows whether the settings are there (a missing setting gives a clear error naming it).
 
 Then:
 
@@ -266,7 +273,7 @@ These govern this skill. The guardrails it builds into the agent are in `ref-50-
 
 - Reads the codebase freely; edits only the files named in the plan approved in S8.
 - Provider API keys stay on the server. The browser only gets a short-lived token, and never the provider's full token response.
-- Never asks for, prints, logs, stores, or commits a real key or token. Writes placeholders only; the user sets values themselves.
+- Never asks for, reads, prints, logs, stores, or commits a real key or token: never opens `.env`-style files, and masks any key a search turns up. Writes placeholders only; the user sets values themselves.
 - Never ships an agent without the baseline guardrails unless the user explicitly drops one after hearing what it protects against — and records that decision in the setup guide.
 - Tools that change data require explicit confirmation in the conversation and run with the signed-in user's own permissions.
 - Verifies model names, endpoints, and SDK APIs against current provider docs (S7); marks what couldn't be verified.
