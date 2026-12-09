@@ -93,18 +93,18 @@ and once answered: `answer`, `answered_by`, `date`.
      "can_access": "Nothing outbound", "client_env_access": "None", "confidentiality": "High",
      "integrity": "High", "availability": "Moderate", "contract_min_tier": "None",
      "rating_rationale": "Personal data of customers. A leak means GDPR notification and fines.",
-     "sources": ["infra/main.bicep", "docs/architecture.md"], "to_confirm": ["Backup retention period"]}
+     "sources": ["orders-infra: infra/main.bicep", "orders-api: docs/architecture.md"], "to_confirm": ["Backup retention period"]}
   ],
-  "checklist": [{"id": "3.4", "status": "Yes", "answer": "CodeQL on every PR", "evidence": ".github/workflows/codeql.yml"}],
+  "checklist": [{"id": "3.4", "status": "Yes", "answer": "CodeQL on every PR", "evidence": "orders-api: .github/workflows/codeql.yml"}],
   "threats": [
     {"id": "T01", "system": "Orders API", "threat": "Customer reads another customer's orders through an ID change",
      "likelihood": "Moderate", "impact": "High", "assets": "1", "category": "Elevation of privilege",
      "scenario": "GET /orders/{id} only checks the user is logged in, not that the order is theirs.",
-     "controls_live": "Authentication on all endpoints (src/api/auth.ts)", "controls_planned": "None",
+     "controls_live": "Authentication on all endpoints (orders-api: src/api/auth.ts)", "controls_planned": "None",
      "gaps": "No ownership check found in OrdersController", "treatment": "Add ownership check and an automated test",
-     "annex_a": "8.3, 8.26, 8.29", "evidence": "src/api/OrdersController.ts", "confidence": "Verified"}
+     "annex_a": "8.3, 8.26, 8.29", "evidence": "orders-api: src/api/OrdersController.ts", "confidence": "Verified"}
   ],
   "open_questions": [{"question": "How long are database backups kept?", "why": "Needed to rate backup exposure", "related": "Asset 1", "ask": "DevOps lead"}],
-  "evidence": [{"item": "Asset 1", "fact": "Database is Azure PostgreSQL in West Europe", "source": "infra/main.bicep", "basis": "Verified in source"}]
+  "evidence": [{"item": "Asset 1", "fact": "Database is Azure PostgreSQL in West Europe", "source": "orders-infra: infra/main.bicep", "basis": "Verified in source"}]
 }
 ```

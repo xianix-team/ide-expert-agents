@@ -7,8 +7,15 @@ Usage:
 Use this before updating a workbook a team has already worked on, so their edits
 (owners, ratings, answers, decisions) are kept when the workbook is rebuilt.
 Only input cells are read; calculated cells (Tier, Next step, Risk level, scores) are rebuilt by the template.
+
+Assets are renumbered 1, 2, 3... in the order they are read, because the rebuild numbers them that way.
+When a person has cleared, moved or added asset rows, the references to asset numbers in the threats
+("assets"), open questions ("related") and evidence log ("item") are remapped to the new numbers.
+A reference to an asset that no longer exists is reported as a warning: it is dropped from a threat's
+asset list, and marked "(removed)" in free-text references, so a person can review it.
 """
 import json
+import re
 import sys
 from datetime import date, datetime
 
@@ -34,6 +41,55 @@ def clean(v):
     return v
 
 
+ASSET_REF = re.compile(r"\b(Assets?\s*#?\s*)(\d+(?:\s*(?:,|and|&)\s*#?\d+)*)", re.IGNORECASE)
+
+
+def remap_asset_numbers(spec, renumber):
+    """Point asset references at the numbers the rebuild will give. Returns warnings."""
+    warnings = []
+    if all(o == n for o, n in renumber.items()):
+        return warnings
+
+    for t in spec["threats"]:
+        refs = t.get("assets")
+        if not refs:
+            continue
+        kept, dropped = [], []
+        for n in re.findall(r"\d+", str(refs)):
+            (kept if int(n) in renumber else dropped).append(int(n))
+        if dropped:
+            warnings.append(f"threat {t.get('id')}: asset #{', #'.join(map(str, dropped))} no longer exists "
+                            f"and was removed from its asset list. Review this threat.")
+        t["assets"] = ", ".join(str(renumber[n]) for n in kept)
+        if not t["assets"]:
+            del t["assets"]
+
+    def fix_text(text, where):
+        def swap(m):
+            parts = re.split(r"(\d+)", m.group(2))
+            out = []
+            for p in parts:
+                if p.isdigit():
+                    n = int(p)
+                    if n in renumber:
+                        out.append(str(renumber[n]))
+                    else:
+                        out.append(f"{n} (removed)")
+                        warnings.append(f"{where}: refers to asset #{n}, which no longer exists. Review it.")
+                else:
+                    out.append(p)
+            return m.group(1) + "".join(out)
+        return ASSET_REF.sub(swap, text)
+
+    for i, q in enumerate(spec["open_questions"]):
+        if isinstance(q.get("related"), str):
+            q["related"] = fix_text(q["related"], f"open question {i + 1}")
+    for i, e in enumerate(spec["evidence"]):
+        if isinstance(e.get("item"), str):
+            e["item"] = fix_text(e["item"], f"evidence {i + 1}")
+    return warnings
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -45,9 +101,13 @@ def main():
         spec["meta"][key] = clean(hu[f"C{row}"].value)
 
     ws = wb["1. Assets"]
+    renumber = {}  # number shown in column A -> number after rebuild
     r = 7
     while ws[f"B{r}"].value != "Total assets listed" and r < 2000:
         if ws[f"B{r}"].value not in (None, ""):
+            old_no = ws[f"A{r}"].value
+            if isinstance(old_no, (int, float)) or (isinstance(old_no, str) and old_no.strip().isdigit()):
+                renumber[int(old_no)] = len(spec["assets"]) + 1
             a = {k: clean(ws[f"{c}{r}"].value) for c, k in ASSET_KEYS.items()}
             note = ws[f"B{r}"].comment.text if ws[f"B{r}"].comment else ""
             for line in note.splitlines():
@@ -95,9 +155,16 @@ def main():
                 "source": clean(ev[f"D{r}"].value), "basis": clean(ev[f"E{r}"].value),
                 "recorded_on": clean(ev[f"F{r}"].value)}.items() if v not in (None, "")})
 
+    warnings = remap_asset_numbers(spec, renumber)
+    for w in warnings:
+        print(f"WARNING: {w}", file=sys.stderr)
+
     with open(sys.argv[2], "w", encoding="utf-8") as f:
         json.dump(spec, f, indent=2, ensure_ascii=False)
-    print(json.dumps({k: len(v) for k, v in spec.items() if isinstance(v, list)}))
+    summary = {k: len(v) for k, v in spec.items() if isinstance(v, list)}
+    summary["renumbered_assets"] = sum(1 for o, n in renumber.items() if o != n)
+    summary["warnings"] = len(warnings)
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":

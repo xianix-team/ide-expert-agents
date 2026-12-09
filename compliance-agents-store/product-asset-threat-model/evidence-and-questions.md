@@ -12,7 +12,7 @@ how to stay safe while looking, and what to ask the person running the skill.
   names only. Strip values before they reach your context, for example
   `sed 's/=.*/=<redacted>/' .env.example`. Never put a secret, token, password or connection string
   into the workbook, the spec, the evidence log or chat. If you come across a real secret in a repo,
-  stop and tell the user privately that it should be rotated.
+  say where it is, don't copy it, and advise rotating it.
 - **Record as you go.** Every fact you use goes into `evidence` with its source and basis
   (`Verified in source`, `Stated by user`, `Inferred`). Write the source as `<source name>: <path>`
   (for example `orders-api: infra/main.bicep`) or `Stated by <role>`, so a reviewer can find it.

@@ -2,7 +2,7 @@
 """Build a filled ISO 27001 asset checklist + threat model workbook from a spec JSON.
 
 Usage:
-    python build_workbook.py spec.json output.xlsx [--template path/to/template.xlsx]
+    python build_workbook.py spec.json output.xlsx [--template path/to/template.xlsx] [--overwrite]
 
 The template's own tabs (How to Use, 1. Assets, 2. Checklist, 3. Summary) are filled
 only in their input cells; every template formula is left in place. Four tabs are
@@ -69,6 +69,20 @@ CLASSIFICATION_NOTE = ("Classification: Restricted. This tab describes security 
 
 class SpecError(Exception):
     pass
+
+
+WARNINGS = []
+COMMENT_LIMIT = 30000  # Excel allows 32,767 characters in a comment
+
+
+def put(cell, value):
+    """Write a spec value as data. Text that Excel would treat as a formula
+    (starting with =, +, - or @) is forced to plain text, because spec values are
+    drafted from repository content and documents, which are untrusted."""
+    cell.value = value
+    if isinstance(value, str) and value[:1] in "=+-@":
+        cell.data_type = "s"
+    return cell
 
 
 def tier_formula(r):
@@ -199,7 +213,7 @@ def write_meta(wb, meta):
             val = as_date(val, "meta.date")
             if val:
                 ws[f"C{row}"].number_format = "yyyy-mm-dd"
-        ws[f"C{row}"] = as_text(val) if key != "date" else val
+        put(ws[f"C{row}"], as_text(val) if key != "date" else val)
     # Point readers at the appended tabs without disturbing the template text.
     if ws["B14"].value is None and ws["C14"].value is None:
         ws["B14"] = "Step 5"
@@ -237,14 +251,19 @@ def write_assets(wb, assets, last_row):
             if opts and v not in opts:
                 errors.append(f"assets[{i}] ({a.get('name')}): {key} '{v}' is not one of {opts}")
                 continue
-            ws[f"{col}{r}"] = v
+            put(ws[f"{col}{r}"], v)
         notes = []
         if a.get("sources"):
             notes.append("Sources: " + as_text(a["sources"]))
         if a.get("to_confirm"):
             notes.append("To confirm: " + as_text(a["to_confirm"]))
         if notes:
-            cm = Comment("\n".join(notes)[:1500], "Asset and threat model skill")
+            text = "\n".join(notes)
+            if len(text) > COMMENT_LIMIT:
+                WARNINGS.append(f"assets[{i}] ({a.get('name')}): sources and to-confirm notes were cut to "
+                                f"{COMMENT_LIMIT} characters in the cell comment. The Evidence Log keeps the full record.")
+                text = text[:COMMENT_LIMIT]
+            cm = Comment(text, "Asset and threat model skill")
             cm.width, cm.height = 320, 160
             ws[f"B{r}"].comment = cm
     if errors:
@@ -272,11 +291,11 @@ def write_checklist(wb, answers):
             errors.append(f"checklist {qid}: '{status}' needs an answer or evidence link")
             continue
         if status:
-            ws[f"G{r}"] = status
+            put(ws[f"G{r}"], status)
         for key, col in (("answer", "H"), ("evidence", "I"), ("owner", "J")):
             v = as_text(ans.get(key))
             if v:
-                ws[f"{col}{r}"] = v
+                put(ws[f"{col}{r}"], v)
         td = as_date(ans.get("target_date"), f"checklist {qid}.target_date")
         if td:
             ws[f"K{r}"] = td
@@ -294,7 +313,7 @@ def style_header(ws, row, headers, widths):
 
 
 def body_cell(ws, row, col, value, input_cell=False, bold=False, center=False):
-    c = ws.cell(row=row, column=col, value=value)
+    c = put(ws.cell(row=row, column=col), value)
     c.font = BOLD_FONT if bold else BODY_FONT
     c.alignment = CENTER if center else WRAP_TOP
     c.border = BORDER
@@ -473,7 +492,8 @@ def write_criteria(wb, threat_first, threat_last, footer_row):
         r += 1
         body_cell(ws, r, 1, label, bold=True)
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
-        body_cell(ws, r, 3, formula, center=True)
+        body_cell(ws, r, 3, None, center=True)
+        ws.cell(row=r, column=3).value = formula  # our own formula, not spec text
 
 
 def write_questions(wb, questions):
@@ -530,8 +550,14 @@ def main():
     ap.add_argument("spec")
     ap.add_argument("output")
     ap.add_argument("--template", default=str(DEFAULT_TEMPLATE))
+    ap.add_argument("--overwrite", action="store_true",
+                    help="replace an existing output file (by default the build refuses, so a team's edits are never lost)")
     args = ap.parse_args()
 
+    if Path(args.output).exists() and not args.overwrite:
+        print(f"OUTPUT EXISTS: {args.output} is already there. Write to a new name (add -2, -3) or pass --overwrite.",
+              file=sys.stderr)
+        sys.exit(3)
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
     wb = load_workbook(args.template)
     try:
@@ -557,9 +583,11 @@ def main():
         sys.exit(2)
     wb.active = 0
     wb.save(args.output)
+    for w in WARNINGS:
+        print(f"WARNING: {w}", file=sys.stderr)
     print(json.dumps({"output": args.output, "assets": len(assets), "asset_rows_end": last_row,
                       "threats": len(spec.get("threats", [])), "open_questions": len(spec.get("open_questions", [])),
-                      "evidence": len(spec.get("evidence", []))}))
+                      "evidence": len(spec.get("evidence", [])), "warnings": len(WARNINGS)}))
 
 
 if __name__ == "__main__":

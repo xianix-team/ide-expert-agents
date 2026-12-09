@@ -46,12 +46,12 @@ Three references follow: **Evidence and Questions**, **Spec Format**, and **Thre
 | `<product-slug>-asset-threat-model.spec.json` | **Restricted** | Source of truth for reruns. |
 
 - Both go only to a private folder the user names. There is **no default**: a product repository or a `docs/` folder is often visible to customers or published. Until the user confirms who can see the folder, don't write.
-- Never overwrite an existing workbook. Add `-2`, `-3`, or update it as in S6.
+- Never overwrite an existing workbook. Add `-2`, `-3`, or update it as in S6. The build script refuses an existing output file. Don't pass `--overwrite` unless the user asks for it.
 
-**Tool files.** The build uses `scripts/build_workbook.py`, `scripts/read_workbook.py` and `templates/product-security-checklist-template.xlsx` from this agent's folder. They need Python 3 with `openpyxl`. If it's missing, ask before installing it.
+**Tool files.** The build uses `scripts/build_workbook.py`, `scripts/read_workbook.py` and `templates/product-security-checklist-template.xlsx` from this agent's folder. They need Python 3 with `openpyxl`. If it's missing, ask before installing it. `scripts/selftest.py` checks that the tools work in this environment.
 
 - Installed as a skill (`scripts/install-skills.sh`): they sit next to this file in the skill folder.
-- Served through the MCP server: only this text is served. Ask the user for a local clone of this library, or for permission to download the three files from `https://raw.githubusercontent.com/xianix-team/ide-expert-agents/main/compliance-agents-store/product-asset-threat-model/` into a temporary folder.
+- Served through the MCP server: only this text is served. Ask the user for a local clone of this library, or for permission to download the files into a temporary folder. When you ask, say that the scripts are Python code that will run on their machine, and show the exact URLs. Download from a release tag (the version of this library they run, such as `v1.2.0`) or a commit SHA they give, never from `main`, so the scripts match this text: `https://raw.githubusercontent.com/xianix-team/ide-expert-agents/<tag>/compliance-agents-store/product-asset-threat-model/` followed by `scripts/build_workbook.py`, `scripts/read_workbook.py` and `templates/product-security-checklist-template.xlsx`. If nobody knows the tag, ask.
 - If the organisation keeps its own copy of the template, pass it with `--template <path>`. The script checks that its layout matches and stops if it doesn't.
 
 ---
@@ -133,7 +133,7 @@ Show a table of ID, threat, assets, likelihood, impact and risk level, sorted by
    python <tool-folder>/scripts/build_workbook.py <folder>/<product-slug>-asset-threat-model.spec.json <folder>/<product-slug>-asset-threat-model.xlsx [--template <path>]
    ```
 
-   On `SPEC ERROR`, fix the spec values it names and run it again. Don't edit the template.
+   On `SPEC ERROR`, fix the spec values it names and run it again. Don't edit the template. On `OUTPUT EXISTS`, pick the next file name. Tell the user about every `WARNING` line.
 3. Check the formulas. If LibreOffice is installed, recalculate a copy (`soffice --headless --calc --convert-to xlsx --outdir <temp-folder> <workbook>`), open the copy with `openpyxl` (`data_only=True`), and confirm there are no error values and that the tiers, the totals under the asset list, **3. Summary** and the coverage counts in **5. Risk Criteria** are as expected. Without LibreOffice, say that the formulas will calculate when the file is opened in Excel.
 
 ---
@@ -146,7 +146,7 @@ When the team has edited the workbook by hand, read it back first so their edits
 python <tool-folder>/scripts/read_workbook.py <existing>.xlsx <folder>/<product-slug>-asset-threat-model.spec.json
 ```
 
-Change the spec (new answers, assets or rescored threats), rebuild under the next file name, and recheck. Record each new answer in the Evidence Log with basis `Stated by user`, and fill in the answer, name and date on its open question instead of deleting it.
+The read-back renumbers assets in order and remaps the asset numbers in threats, open questions and the Evidence Log. A `WARNING` means something referred to an asset that no longer exists: show it to the user and settle it before rebuilding. Change the spec (new answers, assets or rescored threats), rebuild under the next file name, and recheck. Record each new answer in the Evidence Log with basis `Stated by user`, and fill in the answer, name and date on its open question instead of deleting it.
 
 ---
 
