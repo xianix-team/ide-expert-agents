@@ -29,6 +29,7 @@ The MCP server in `mcp-server/` discovers agents by globbing these folders at st
    Replace the placeholders and delete every `<!-- GUIDE: … -->` comment; `npm run check` fails while any are left. The required frontmatter fields are `name` (equal to the folder name), `description`, `autonomy`, and `human-judgement` (see [Autonomy and human judgement](#autonomy-and-human-judgement)).
 
 4. Split long instruction sets into supporting `.md` files in the same folder if it improves readability — they're concatenated into the prompt at serve time.
+   If the agent ships helper scripts, put them in a `scripts/` subfolder (subfolders aren't served as prompt text, and `install-skills.sh` copies them as they are) and add a `scripts/selftest.py` that exits non-zero on failure. CI compiles every `.py` file in the stores and runs each `selftest.py`.
 5. Add the agent to [catalog.json](catalog.json) under its store, with a display `title` and `whenToUse` text (see [Keep the docs in sync](#keep-the-docs-in-sync--required-not-optional)).
 6. In `mcp-server/`, run `npm run docs` to regenerate the README tables, then `npm run check` to validate, build, and smoke-test.
 7. Restart your MCP client connection and confirm the agent appears.

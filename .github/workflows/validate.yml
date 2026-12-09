@@ -39,6 +39,19 @@ jobs:
             exit 1
           fi
 
+      # Agents may ship helper scripts (e.g. scripts/*.py). Compile every Python file in
+      # the stores and run each agent's scripts/selftest.py, so script regressions fail CI.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Self-test agent Python tools
+        working-directory: .
+        run: |
+          python -m pip install --quiet "openpyxl==3.1.5"
+          git ls-files '*-agents-store/*.py' | while read -r f; do python -m py_compile "$f"; done
+          git ls-files '*-agents-store/*/scripts/selftest.py' | while read -r t; do echo "== $t"; python "$t"; done
+
       # Frontmatter, unique names, runbook rosters, and catalog.json vs disk
       - name: Validate agents, runbooks, and catalog
         run: npm run validate
