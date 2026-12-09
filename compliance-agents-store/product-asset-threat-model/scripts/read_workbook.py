@@ -41,7 +41,11 @@ def clean(v):
     return v
 
 
-ASSET_REF = re.compile(r"\b(Assets?\s*#?\s*)(\d+(?:\s*(?:,|and|&)\s*#?\d+)*)", re.IGNORECASE)
+# "Asset 4", "Assets 1, 3 and 7". A number followed by ".<digit>" is a checklist ID such as 3.4, not an asset.
+_NUM = r"\d+(?!\d|\.\d)"
+ASSET_REF = re.compile(rf"\b(Assets?\s*#?\s*)({_NUM}(?:\s*(?:,|and|&)\s*#?{_NUM})*)", re.IGNORECASE)
+# A number left over once the Asset references are taken out, that isn't part of an ID like T01 or 3.4.
+BARE_NUMBER = re.compile(r"(?<![\w.])\d+(?!\w|\.\d)")
 
 
 def remap_asset_numbers(spec, renumber):
@@ -79,6 +83,9 @@ def remap_asset_numbers(spec, renumber):
                 else:
                     out.append(p)
             return m.group(1) + "".join(out)
+        if BARE_NUMBER.search(ASSET_REF.sub("", text)):
+            warnings.append(f"{where}: '{text}' has a number not written as 'Asset N', so it was not renumbered. "
+                            f"Check whether it refers to an asset.")
         return ASSET_REF.sub(swap, text)
 
     for i, q in enumerate(spec["open_questions"]):

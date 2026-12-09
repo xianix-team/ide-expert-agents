@@ -12,6 +12,7 @@ Checks, in a temporary folder:
   5. Clearing an asset row and reading the workbook back remaps the asset numbers in threats,
      open questions and evidence, and warns about references to the removed asset.
   6. More than 40 assets extend the template's rows, totals and summary references.
+  7. Renumbering leaves checklist IDs (3.4) alone and warns about bare numbers not written as "Asset N".
 """
 import json
 import subprocess
@@ -121,6 +122,17 @@ def main():
         assert a["C52"].value == "=COUNTA(B7:B51)", a["C52"].value
         assert wb["3. Summary"]["B15"].value == "='1. Assets'!C52"
         print("ok  more than 40 assets extend rows, totals and summary references")
+
+    # 7: free-text references next to checklist IDs and bare numbers
+    sys.path.insert(0, str(HERE))
+    from read_workbook import remap_asset_numbers
+    refs = ["Asset 2, 3.4", "Assets 2, 13.4", "Asset 2. Checklist 3.4", "Assets 2 and 4, T01", "2, T01"]
+    s7 = {"threats": [], "evidence": [], "open_questions": [{"related": r} for r in refs]}
+    warns = remap_asset_numbers(s7, {2: 1, 3: 2, 4: 3})
+    got = [q["related"] for q in s7["open_questions"]]
+    assert got == ["Asset 1, 3.4", "Assets 1, 13.4", "Asset 1. Checklist 3.4", "Assets 1 and 3, T01", "2, T01"], got
+    assert len(warns) == 1 and "open question 5" in warns[0], warns
+    print("ok  checklist IDs next to asset references are kept, and bare numbers are warned about")
     print("selftest passed")
 
 

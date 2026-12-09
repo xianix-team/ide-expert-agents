@@ -73,12 +73,15 @@ Leave a question out entirely when you have no evidence and the user hasn't answ
 
 ## open_questions
 
-`question`, `why`, `related` (asset numbers, threat IDs or checklist IDs), `ask` (role who can answer),
+`question`, `why`, `related` (assets, threat IDs or checklist IDs, written as in `item` below), `ask` (role who can answer),
 and once answered: `answer`, `answered_by`, `date`.
+
+Always write assets as `Asset N` or `Assets N, M` and checklist questions as `Checklist 3.4`. When rows are
+renumbered, `read_workbook.py` only remaps numbers written that way, and warns about any other bare number.
 
 ## evidence
 
-`item` (e.g. "Asset 4", "T03", "Checklist 3.4"), `fact`, `source` (`<source name>: <path>` such as
+`item` (e.g. "Asset 4", "Assets 1, 3", "T03", "Checklist 3.4"), `fact`, `source` (`<source name>: <path>` such as
 `orders-infra: main.bicep`, a URL, a document name, or "Stated by <role or name>"), `basis` (`Verified in source`, `Stated by user`, `Inferred`), optional `recorded_on`.
 
 ## Minimal example
