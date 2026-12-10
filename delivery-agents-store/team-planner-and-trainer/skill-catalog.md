@@ -107,6 +107,10 @@ Every skill and runbook in the library, by store. Each line gives the skill's au
 
 - `requirement-analyzer` (A: High, HJ: High) — When a requirement or stated intent needs to be critically evaluated before it's scoped or built. Applies the Paul-Elder Critical Thinking Framework — deconstructs the requirement into its Elements of Reasoning, stress-tests each against the nine Essential Intellectual Standards, then uses the seven Intellectual Traits as a reflective pass to catch blind spots — surfacing hidden assumptions, missing viewpoints, logical gaps, and clarifying questions for the requirement's owner
 
+### audit
+
+- `skill-inspector` (A: High, HJ: Medium) — Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints. For an application built with agents, use `agentic-ai-reviewer`
+
 ### runbooks (MCP only)
 
 - `data-platform-cycle` — Coordinates one data-platform work cycle across the data-platform agents — repo-analyst → due-diligence → architecture-advisor → opportunity-scout → data-platform-developer ⇄ data-platform-validator → regression-monitor → context-keeper. Checks which reports exist and which ADR/OPP items are built and validated, then tells you which agent to run next and exactly what to answer its opening questions with. Read-only. Use when starting or resuming data-platform work, or when asked "what's next on the data platform" or "run the data-platform cycle".

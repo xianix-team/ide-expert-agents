@@ -91,6 +91,7 @@ Setup steps for Claude Code, Cursor, GitHub Copilot, and the team server are in 
 | [delivery-agents-store](delivery-agents-store/README.md) | 3 | Delivery management — DORA-inspired commitment health reporting, parallel-execution planning (dependency mapping + wave scheduling), and team skill planning and training (which skills in this library to use for a delivery intent, and how), adapted for AI-led development |
 | [feature-agents-store](feature-agents-store/README.md) | 2 | Feature implementation — skills for building specific product features end-to-end, e.g. an AI "digital salesperson" that maps user intent (chat + generated action buttons) to the product's real features/services, with per-user preference memory and a cross-user plot library, and a conversational AI agent added level by level (text chat, voice, lip-synced face, or realistic video avatar) with optional knowledge base, web search, MCP servers, and actions, plus built-in guardrails |
 | [analyst-agents-store](analyst-agents-store/README.md) | 1 | Business/systems analysis — critically evaluating requirements against the Paul-Elder Critical Thinking Framework before they're scoped or built |
+| [audit-agents-store](audit-agents-store/README.md) | 1 | Audits of AI skills and agents themselves — what a skill does, its security and privacy, the endpoints and external systems it interacts with, and its overall health before it is installed or published |
 <!-- generated:stores:end -->
 
 ---

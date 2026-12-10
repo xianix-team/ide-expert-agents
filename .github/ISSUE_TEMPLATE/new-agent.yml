@@ -29,6 +29,7 @@ body:
       options:
         - analyst-agents-store
         - architect-agents-store
+        - audit-agents-store
         - coding-agents-store
         - compliance-agents-store
         - data-platform-agents-store
