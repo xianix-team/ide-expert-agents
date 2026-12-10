@@ -250,7 +250,7 @@ Recommend the natural next step by name:
 - `gdpr-controls-reviewer` to check the privacy and compliance design against GDPR controls, when personal data of people in the EU is in scope.
 - `agentic-ai-reviewer` or `eu-ai-act-controls-reviewer`, when the product has AI features, to review the AI implementation against their control sets.
 - `design-session`, if the team uses that framework, to fix the API contracts and data models as binding constraints for the work units.
-- `deployment-architect`, once the design is live, to check the deployed system against the targets in this spec.
+- `deployment-architect`, to check the infrastructure against the targets in this spec: the IaC and pipelines before deployment, and the deployed system once it is live.
 
 ---
 
