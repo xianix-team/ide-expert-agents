@@ -29,6 +29,7 @@ The MCP server in `mcp-server/` discovers agents by globbing these folders at st
    Replace the placeholders and delete every `<!-- GUIDE: … -->` comment; `npm run check` fails while any are left. The required frontmatter fields are `name` (equal to the folder name), `description`, `autonomy`, and `human-judgement` (see [Autonomy and human judgement](#autonomy-and-human-judgement)).
 
 4. Split long instruction sets into supporting `.md` files in the same folder if it improves readability — they're concatenated into the prompt at serve time.
+   If the agent ships helper scripts, put them in a `scripts/` subfolder (subfolders aren't served as prompt text, and `install-skills.sh` copies them as they are) and add a `scripts/selftest.py` that exits non-zero on failure. CI compiles every `.py` file in the stores and runs each `selftest.py`.
 5. Add the agent to [catalog.json](catalog.json) under its store, with a display `title` and `whenToUse` text (see [Keep the docs in sync](#keep-the-docs-in-sync--required-not-optional)).
 6. In `mcp-server/`, run `npm run docs` to regenerate the README tables, then `npm run check` to validate, build, and smoke-test.
 7. Restart your MCP client connection and confirm the agent appears.
@@ -72,9 +73,10 @@ Whenever an agent is **added**, **removed**, or **updated** (name, prompt name, 
 
 1. **`catalog.json`** — add/remove/edit the agent's entry under its store (`title`, `whenToUse`), and update the store's `description` if the change alters what the store covers.
 2. **Runbooks** — if a runbook in [`runbooks/`](runbooks/README.md) lists the agent under `agents`, update it.
-3. **Regenerate** — run `npm run docs` in `mcp-server/` and commit the README changes it makes.
+3. **Regenerate** — run `npm run docs` in `mcp-server/` and commit the changes it makes: the READMEs, and the skill list served with `team-planner-and-trainer`.
+4. **Trainer playbooks** — update [playbooks.md](delivery-agents-store/team-planner-and-trainer/playbooks.md) if you added, renamed, or removed an agent, or changed what it needs or produces. A new agent gets a row in "What each skill needs and produces", and a place in any playbook it fits. `npm run check` warns about an agent the playbooks don't mention.
 
-`npm run check` (and CI) fails if `catalog.json` disagrees with the agents on disk, a runbook names an agent that doesn't exist, or the READMEs weren't regenerated. If you're unsure whether a change is significant enough to warrant a description update, update it anyway.
+`npm run check` (and CI) fails if `catalog.json` disagrees with the agents on disk, a runbook or trainer playbook names an agent that doesn't exist, or the docs weren't regenerated. If you're unsure whether a change is significant enough to warrant a description update, update it anyway.
 
 ## Customer IP notice
 

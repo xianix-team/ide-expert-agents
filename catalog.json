@@ -52,7 +52,7 @@
       }
     },
     "architect-agents-store": {
-      "description": "Architecture design, review, and cloud deployment inspection — product backend and frontend architecture design, deployment fitness assessment, agentic AI review, product-engineering foundations checklist, and release readiness checklist",
+      "description": "Architecture design, review, and cloud infrastructure review — product backend and frontend architecture design, infrastructure review of IaC, pipelines, and live cloud deployments, agentic AI review, product-engineering foundations checklist, and release readiness checklist",
       "agents": {
         "product-backend-architect": {
           "title": "Product Backend Architect",
@@ -64,7 +64,7 @@
         },
         "deployment-architect": {
           "title": "Deployment Architect",
-          "whenToUse": "When you want to inspect a live cloud deployment on Azure, AWS, or GCP — authenticates via the local CLI, discovers all resources, produces an as-deployed architecture document, and runs a structured fitness assessment across performance, security, reliability, robustness, observability, and cost efficiency. Read-only, never modifies resources"
+          "whenToUse": "When you want an infrastructure architecture review and improvement advice for a product on Azure, AWS, or GCP — examines the IaC (Terraform, Bicep/ARM, CloudFormation/CDK, Pulumi, Kubernetes/Helm, Dockerfiles) and CI/CD pipelines in the repo, inspects the live deployment through a read-only CLI session you log in to, detects drift between code and what is running, and scores it against Well-Architected best practice across security, reliability, performance, robustness, observability, cost, IaC quality, and pipeline safety. Writes an as-deployed architecture document and an infrastructure review with evidence-backed findings, a prioritised roadmap, and a target-state recommendation. Read-only on the cloud and the repo; can run code-only or live-only"
         },
         "agentic-ai-reviewer": {
           "title": "Agentic AI Reviewer",
@@ -81,7 +81,7 @@
       }
     },
     "coding-agents-store": {
-      "description": "Code quality and targeted improvements — error handling audit, runtime debugging from logs/crashes/requirements, observability implementation (logging/metrics/tracing) with cost guardrails, authentication/authorization implementation mapped to OWASP ASVS / NIST guidance, behavior-preserving code cleanup for vibe-coded / overgrown codebases, and batched framework / runtime / language-version upgrades of legacy codebases",
+      "description": "Code quality and targeted improvements — error handling audit, runtime debugging from logs/crashes/requirements, observability implementation (logging/metrics/tracing) with cost guardrails, authentication/authorization implementation mapped to OWASP ASVS / NIST guidance, behavior-preserving code cleanup for vibe-coded / overgrown codebases, token-efficiency coaching for AI-assisted development (context audit plus an always-on rule for Claude Code, Cursor, and Copilot), and batched framework / runtime / language-version upgrades of legacy codebases",
       "agents": {
         "error-handling-audit": {
           "title": "Error Handling Audit",
@@ -106,6 +106,10 @@
         "legacy-modernizer": {
           "title": "Legacy Modernizer",
           "whenToUse": "When you need to plan or carry out a major framework, runtime, or language-version upgrade in a legacy codebase (e.g. .NET Framework → modern .NET, Java 8 → 21, Spring Boot 2 → 3, React class components → hooks, Python 2 → 3). Profiles the versions actually in use, fetches the official migration guides live, maps every breaking change and deprecated API to `file:line` in a risk-weighted inventory, and writes a batched upgrade plan with a rollback point per batch. After sign-off it applies the upgrade in small approved batches, verified against a build/test baseline captured before the first edit. Teams can customize it without forking: an optional project profile (`.legacy-modernizer.md` in the target repo) sets the target, scope, commands, and project rules, and drop-in stack playbooks add stack-specific guidance (see the agent's `templates/` folder). For routine dependency/CVE triage use `dependency-audit` instead"
+        },
+        "token-efficiency-coach": {
+          "title": "Token Efficiency Coach",
+          "whenToUse": "When AI-assisted development in a project burns too many tokens — usage limits hit early, high cost, or context filling up in long sessions — in Claude Code, Cursor, or GitHub Copilot. Audits always-on rules and instructions, MCP tool load, skill descriptions, unignored generated files, and noisy commands, ranks fixes by estimated savings, then writes a short always-on token-efficiency rule for each tool and applies the config fixes you approve. Also rewrites a pasted prompt to be cheaper"
         }
       }
     },
@@ -266,8 +270,12 @@
       }
     },
     "compliance-agents-store": {
-      "description": "AI compliance, data protection, and governance — EU AI Act controls review with ISO 42001 and NIST AI RMF mapping, and GDPR controls review (personal-data inventory, data-subject rights, LLM data flows, transfers) with ISO 27701 and NIST Privacy Framework mapping",
+      "description": "AI compliance, information security, data protection, governance, and product policy documents — 99x AI Engineering Excellence audit of how a team uses AI to build (8 pillars, ISO 42001 mapping), EU AI Act controls review with ISO 42001 and NIST AI RMF mapping, GDPR controls review (personal-data inventory, data-subject rights, LLM data flows, transfers) with ISO 27701 and NIST Privacy Framework mapping, an ISO 27001 product asset inventory with P1–P4 tiering, SDLC security checklist and threat model in an Excel workbook, and identifying which policies and agreements a product needs, drafting them for lawyers to complete, and reviewing submitted ones (privacy policy, EULA, SLA, support agreement, DPA) against the product, for Norway, the EU, and the EEA",
       "agents": {
+        "ai-excellence-audit": {
+          "title": "AI Excellence Audit",
+          "whenToUse": "When you want to audit how a team governs and uses AI coding assistants and agents against the **99x AI Engineering Excellence Framework** — 8 pillars (Process, Rules, Guardrails, Coding standards, Documentation, Skills, Automated review, Data protection) and 70 practices, each mapped to **ISO/IEC 42001**. Assesses agent rules files, permission and MCP configs, CI gates, CODEOWNERS, PR templates, ADRs, skills and secret hygiene from the repo, flags organisational items for a human, and writes a single Markdown report with a Baseline/Advanced maturity rating and a ranked gap list. Use before starting or renewing an engagement that allows AI tools, when onboarding a repo to agentic development, or as a CI quality gate. Read-only. An engineering gap-analysis aid — not a certification or formal ISO 42001 audit. For the regulatory fitness of an AI product you ship, use `eu-ai-act-controls-reviewer`"
+        },
         "eu-ai-act-controls-reviewer": {
           "title": "EU AI Act Controls Reviewer",
           "whenToUse": "When you want to review an agentic-AI code repository for fitness against the **EU AI Act**, with every requirement cross-mapped to **ISO/IEC 42001** Annex A controls and the **NIST AI RMF** functions. Determines the likely EU AI Act risk tier, assesses each obligation verifiable from code/config/prompts/IaC/CI/tests, flags organisational and legal items for a human, and writes a single Markdown fitness report. Read-only. A control-fitness and gap-analysis aid — not legal advice or a formal conformity assessment"
@@ -275,11 +283,19 @@
         "gdpr-controls-reviewer": {
           "title": "GDPR Controls Reviewer",
           "whenToUse": "When you want to review a repository that processes personal data — with extra depth for AI/LLM and agentic systems — for fitness against the **EU GDPR**, with every requirement cross-mapped to **ISO/IEC 27701** and the **NIST Privacy Framework**. Builds a personal-data inventory (incl. special-category data and flows to LLM providers and other third parties), determines controller/processor role, assesses data-subject rights, retention, minimisation, privacy by default, security, transfers and automated decision-making from code/config/prompts/IaC/CI/tests, tags each gap with fine tier and exposure, flags organisational and legal items for a human, and writes a single Markdown fitness report. Use before go-live or a DPIA, or when adding an LLM provider or new personal-data flow. Read-only. A control-fitness and gap-analysis aid — not legal advice or a DPIA"
+        },
+        "policy-and-agreement-advisor": {
+          "title": "Policy and Agreement Advisor",
+          "whenToUse": "When an engineer needs to know **which policies and agreements a particular product needs** (privacy policy, cookie policy, terms, EULA, SLA, support agreement, DPA, AI notice and others), to **draft them** for lawyers to complete and approve, or to **review submitted documents** against what the product and team really do. Identify mode gives each document's reason, parties, approver, timing, and the facts and product features engineering must supply. Draft mode writes working drafts from product facts and agreed commitments, showing which were read in the product and which were reported, with numbered questions where a decision or a legal position is needed, and a note under every heading on why it matters and is considered. Review mode reports untrue statements, missing disclosures, promises that can't be kept, inconsistencies, and product work needed, with comments to send back, and re-reviews new versions. For **Norway, the EU, and the EEA**. Recommends other skills the product's facts call for, such as `gdpr-controls-reviewer` for personal data and `eu-ai-act-controls-reviewer` for AI features. Never gives legal advice or writes legal clauses: lawyers, usually the customer's, do that and approve every document"
+        },
+        "product-asset-threat-model": {
+          "title": "Product Asset Register and Threat Model",
+          "whenToUse": "When a product team needs its **ISO 27001** information-asset inventory and threat model. Lists everything the product owns, uses or can reach, rates confidentiality, integrity and availability, and calculates a **P1–P4 tier**; answers the SDLC security checklist from evidence; and threat-models the P3 and P4 assets with **STRIDE**, the **OWASP Top 10 for LLM Applications** and compliance threats, scored likelihood × impact and mapped to **ISO 27001:2022 Annex A**. Every entry traces to evidence or becomes an open question. Writes one Excel workbook from the bundled Product Security Checklist template to a private folder. Read-only on the product. A draft for the security owner, not a certification, audit or penetration test"
         }
       }
     },
     "delivery-agents-store": {
-      "description": "Delivery management — DORA-inspired commitment health reporting, and parallel-execution planning (dependency mapping + wave scheduling), adapted for AI-led development",
+      "description": "Delivery management — DORA-inspired commitment health reporting, parallel-execution planning (dependency mapping + wave scheduling), and team skill planning and training (which skills in this library to use for a delivery intent, and how), adapted for AI-led development",
       "agents": {
         "delivery-commitment-health-report": {
           "title": "Delivery Commitment Health Report",
@@ -288,15 +304,23 @@
         "planning-helper-agent": {
           "title": "Planning Helper",
           "whenToUse": "When an engineer wants to parallelize work — either DECOMPOSE one task/epic into the smallest independently-executable subtasks, or SCHEDULE a set of existing tasks — by mapping inter-dependencies and grouping the work into parallel execution waves. Produces a dependency graph, wave-by-wave plan, and the critical path. Read-only for source"
+        },
+        "team-planner-and-trainer": {
+          "title": "Team Planner and Trainer",
+          "whenToUse": "When a product owner or delivery lead wants a team to get better results from this skill library — describe the delivery intent (what to build, for whom, by when, with which team) and get a small starter set plus a phased skill plan with owners, inputs, prerequisites, human decisions, gaps, and success measures, and a role-by-role training guide with exercises on the team's own backlog. Coach mode then walks an engineer through their part on a real task. Never runs other skills. For breaking work into parallel tasks use `planning-helper-agent`; for AI-DLC framework induction use `new-engineer-induction`"
         }
       }
     },
     "feature-agents-store": {
-      "description": "Feature implementation — skills for building specific product features end-to-end, e.g. an AI \"digital salesperson\" that maps user intent (chat + generated action buttons) to the product's real features/services, with per-user preference memory and a cross-user plot library",
+      "description": "Feature implementation — skills for building specific product features end-to-end, e.g. an AI \"digital salesperson\" that maps user intent (chat + generated action buttons) to the product's real features/services, with per-user preference memory and a cross-user plot library, and a conversational AI agent added level by level (text chat, voice, lip-synced face, or realistic video avatar) with optional knowledge base, web search, MCP servers, and actions, plus built-in guardrails",
       "agents": {
+        "conversational-agent-integrator": {
+          "title": "Conversational Agent Integrator",
+          "whenToUse": "When an application should let users talk with an AI agent, or an existing AI chat should be upgraded — scans the codebase for places an agent fits (or starts from scratch), learns the situation, and recommends a level with its cost: text chat, voice (scripted read-aloud or two-way conversation over OpenAI Realtime), a free lip-synced face, or a realistic video avatar (LiveKit with Anam, Simli, Tavus, Beyond Presence, bitHuman, or another provider). Optionally adds a knowledge base (RAG), web search, MCP servers, and actions that call the application's APIs, and always builds in guardrails (on-task, injection-resistant, moderated, confirmed actions, session and cost limits, kill switch). Keeps provider keys on the server, writes a setup guide, and walks the user through getting each key. Edits code only after the plan is approved. For an assistant that matches user intent to the product's offerings (salesperson-style), use `user-intent-extractor`"
+        },
         "user-intent-extractor": {
           "title": "User Intent Extractor",
-          "whenToUse": "When building an in-app AI assistant, a \"tell us what you need\" entry point, smart onboarding, or any surface that should map a user's intent (via chat or generated action buttons) to the product's real features/services and offer the best fit — like a salesperson — instead of routing them through a fixed UI flow. Discovers the offering catalog and designs/implements three grounding layers: the offering registry, a per-user preference memory, and a curated cross-user plot library (the recurring intent-journeys the product sees over time), feeding an embedding-similarity matching pipeline with preference/plot-aware ranking"
+          "whenToUse": "When building an in-app AI assistant, a \"tell us what you need\" entry point, smart onboarding, or any surface that should map a user's intent (via chat or generated action buttons) to the product's real features/services and offer the best fit — like a salesperson — instead of routing them through a fixed UI flow. Discovers the offering catalog and designs/implements three grounding layers: the offering registry, a per-user preference memory, and a curated cross-user plot library (the recurring intent-journeys the product sees over time), feeding an embedding-similarity matching pipeline with preference/plot-aware ranking. For a chat, voice, or avatar agent that talks with users (with a knowledge base and tools), use `conversational-agent-integrator`"
         }
       }
     },
