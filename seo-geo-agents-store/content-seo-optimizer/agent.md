@@ -69,7 +69,7 @@ For each route in the confirmed scope, read the full page file and assess:
 - Action: rewrite specific headings / restructure / none needed
 
 ### Keyword Placement
-- Primary keyword appears in: title ✓/✗, first paragraph ✓/✗, at least one H2 ✓/✗, body text (≥ 3 occurrences) ✓/✗
+- Primary keyword appears in: first paragraph ✓/✗, at least one H2 ✓/✗, body text (≥ 3 occurrences) ✓/✗
 - Keyword stuffing? (> 5% keyword density in a single section — flag as a risk)
 - Action: adjust placement / none needed
 
@@ -133,10 +133,10 @@ For each approved route:
 1. **Read the full file** before editing.
 2. Apply the minimum changes — extend existing content, never rewrite entire sections.
 3. **Heading rewrites**: edit only the heading text, preserve the heading level and surrounding markup.
-5. **Passage restructuring**: split at natural sentence boundaries, insert a subheading where appropriate. Never delete existing content — only split and label it.
-6. **Internal links**: add links in the body prose where contextually natural. Use the page's existing link component pattern (e.g. Next.js `<Link>`, Nuxt `<NuxtLink>`, plain `<a href="">`).
-7. **Alt text**: add descriptive alt text to `<img>` tags that are missing it. Base the description on the image file name and surrounding context.
-8. **Never change** author attribution, publication dates, code blocks, or the structural framework code surrounding the content.
+4. **Passage restructuring**: split at natural sentence boundaries, insert a subheading where appropriate. Never delete existing content — only split and label it.
+5. **Internal links**: add links in the body prose where contextually natural. Use the page's existing link component pattern (e.g. Next.js `<Link>`, Nuxt `<NuxtLink>`, plain `<a href="">`).
+6. **Alt text**: add descriptive alt text to `<img>` tags that are missing it. Base the description on the image file name and surrounding context.
+7. **Never change** author attribution, publication dates, code blocks, or the structural framework code surrounding the content.
 
 Record each edit in the per-route change log.
 

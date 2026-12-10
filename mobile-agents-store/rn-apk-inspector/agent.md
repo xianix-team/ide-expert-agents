@@ -95,7 +95,7 @@ If ABI filter is `arm64-v8a` only, skip `armeabi-v7a` and `x86_64`.
 ```bash
 zipalign -c -P 16 -v 4 "$APK_PATH" 2>&1
 ```
-If `zipalign` is not on PATH, skip this check and note it as unverified. A failure here means the APK zip entries are not 16-byte aligned, which is a separate issue from ELF alignment but also required for Android 15+.
+If `zipalign` is not on PATH, skip this check and note it as unverified. `zipalign` ships with the Android SDK build-tools — find it at `$ANDROID_HOME/build-tools/<version>/zipalign`. A failure here means the APK zip entries are not 16 KB page-aligned, which is a separate issue from ELF alignment but also required for Android 15+.
 
 **ELF LOAD segment alignment (run per .so):**
 

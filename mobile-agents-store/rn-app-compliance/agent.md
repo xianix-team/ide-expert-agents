@@ -56,20 +56,20 @@ Extract from the fetched content:
 
 **If fetch succeeds:** use live values. Log: `✓ Live policy thresholds fetched.`
 
-**If fetch fails:** fall back to embedded thresholds below. Log: `⚠ Could not fetch live policies — using last-known thresholds (2026-Q3).`
+**If fetch fails:** fall back to embedded thresholds below. Log: `⚠ Could not fetch live policies — using last-known thresholds (2026-Q4).`
 
-### Embedded fallback thresholds (2026-Q3)
+### Embedded fallback thresholds (2026-Q4)
 
 | Check | Threshold | Severity |
 |---|---|---|
-| `targetSdkVersion` / `compileSdkVersion` | ≥ 35 | Error |
+| `targetSdkVersion` / `compileSdkVersion` | ≥ 36 | Error |
 | Android Gradle Plugin | ≥ 8.5.1 | Warning |
 | Gradle wrapper | ≥ 8.6 | Warning |
 | NDK version | ≥ 27.0 | Warning |
 | 16 KB page size (`gradle.properties` + cmake arg) | required | Error |
 | `namespace` in `app/build.gradle` | required | Error |
-| iOS deployment target (Podfile + pbxproj) | ≥ 15.1 | Error |
-| Xcode version | ≥ 16.0 | Warning |
+| iOS deployment target (Podfile + pbxproj) | ≥ 15.1 | Warning (RN minimum, not Apple requirement) |
+| Xcode version | ≥ 26.0 | Warning |
 
 ---
 
@@ -201,7 +201,7 @@ iOS
   ✗  Minimum iOS Deployment Target      [ERROR]   ios/Podfile → 13.0 < 15.1
   ⚠  Xcode Version Requirement         [WARN]    .xcode-version not found
 
-Summary: 6 violations (3 errors, 2 warnings, 1 advisory)   |   Policy: live / fallback (2026-Q3)
+Summary: 6 violations (3 errors, 2 warnings, 1 advisory)   |   Policy: live / fallback (2026-Q4)
 
 Auto-fixable:  5 of 6
 Manual only:   1 (Xcode version file)
@@ -306,7 +306,19 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.6-all.zip
 
 ### PrivacyInfo.xcprivacy missing
 
-Before creating the file, present each `NSPrivacyAccessedAPITypes` entry found in A2 to the user and ask them to confirm the correct reason code per API category. The default codes below are valid starting points, but the user must review and confirm them — Apple may reject the app if codes do not accurately describe the actual usage.
+Before creating the file, ask the user to confirm each of the following privacy declarations. These are submitted to Apple and the agent cannot verify them from build config:
+
+> "Before I create `PrivacyInfo.xcprivacy`, I need you to confirm three things:
+>
+> 1. **NSPrivacyTracking** — does this app use data to track users across apps or websites for advertising? (`true` / `false` / unknown)
+> 2. **NSPrivacyTrackingDomains** — if tracking is `true`, list the tracking domains (e.g. `analytics.example.com`). If none or unknown, say so.
+> 3. **NSPrivacyCollectedDataTypes** — does the app collect any user data (e.g. name, email, location, identifiers)? List the types, or say 'none' / 'unknown'.
+>
+> Apple may reject the app if these declarations do not accurately reflect actual behaviour."
+
+If the user does not know the answer to any item, leave a clearly marked placeholder (e.g. `<!-- TODO: confirm with privacy owner -->`) and add it to the manual actions list in A5.
+
+Also present each `NSPrivacyAccessedAPITypes` entry found in A2 and ask the user to confirm the correct reason code per API category. The default codes below are valid starting points, but the user must review and confirm them.
 
 Then create `ios/PrivacyInfo.xcprivacy` with the confirmed entries:
 ```xml
@@ -315,10 +327,13 @@ Then create `ios/PrivacyInfo.xcprivacy` with the confirmed entries:
 <plist version="1.0">
 <dict>
     <key>NSPrivacyTracking</key>
+    <!-- TODO: set to <true/> or <false/> based on user confirmation above -->
     <false/>
     <key>NSPrivacyTrackingDomains</key>
+    <!-- TODO: add <string> entries if NSPrivacyTracking is true -->
     <array/>
     <key>NSPrivacyCollectedDataTypes</key>
+    <!-- TODO: add collected data type entries based on user confirmation above -->
     <array/>
     <key>NSPrivacyAccessedAPITypes</key>
     <array/>

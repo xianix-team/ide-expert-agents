@@ -330,11 +330,11 @@
         },
         "rn-upgrade-guide": {
           "title": "RN Upgrade Guide",
-          "whenToUse": "When upgrading a React Native project to a new major or minor version — fetches the official RN Upgrade Helper diff for the target version, identifies breaking changes and codemod availability, checks native module compatibility, then applies approved codemods and direct config changes (Gradle, Podfile, metro config). Detects bare React Native and Expo managed workflow. Use when 'react-native upgrade' is unclear, when planning a version bump before a release, or after a React Native security advisory"
+          "whenToUse": "When upgrading a React Native project to a new major or minor version — fetches the official RN Upgrade Helper diff for the target version, identifies breaking changes, checks native module compatibility, then applies approved config changes from the diff (Gradle, Podfile, metro config). Detects bare React Native and Expo managed workflow. Use when 'react-native upgrade' is unclear, when planning a version bump before a release, or after a React Native security advisory"
         },
         "mobile-security-scanner": {
           "title": "Mobile Security Scanner",
-          "whenToUse": "When you want a read-only security audit of a mobile project against the OWASP Mobile Top 10 (2024) — insecure data storage (plain SharedPreferences/UserDefaults/AsyncStorage for PII/tokens), hardcoded secrets and API keys, debug flags left in production builds, sensitive data in logs, deep link open-redirect risks, missing certificate pinning, excessive AndroidManifest/Info.plist permissions, and binary protection gaps (ProGuard/R8, symbol stripping). Supports React Native, Flutter, native Android, and native iOS. Strictly read-only. Use before a production release, before a security review, or alongside rn-app-compliance for a full pre-submission audit"
+          "whenToUse": "When you want a read-only security audit of a mobile project against the OWASP Mobile Top 10 (2024) — insecure data storage (plain SharedPreferences/UserDefaults/AsyncStorage for PII/tokens), hardcoded secrets and API keys, debug flags left in production builds, sensitive data in logs, missing certificate pinning, cleartext traffic configuration, excessive AndroidManifest/Info.plist permissions, and binary protection gaps (ProGuard/R8, symbol stripping). Supports React Native, Flutter, native Android, and native iOS. Strictly read-only. Use before a production release, before a security review, or alongside rn-app-compliance for a full pre-submission audit"
         },
         "rn-new-arch-migrator": {
           "title": "RN New Architecture Migrator",
@@ -367,7 +367,7 @@
         },
         "content-seo-optimizer": {
           "title": "Content SEO Optimizer",
-          "whenToUse": "When you want per-route content-level SEO improvements — title tags, meta descriptions, heading hierarchy (single H1, logical H2–H6), keyword placement, passage length for AI snippet candidacy (100–200 words per section), internal linking (minimum 3 contextual links per page), image alt text, and FAQ schema opportunities. Works one route at a time or across a set of routes, with a per-route checkpoint before any edits. Use after seo-implementer has applied technical fixes, or on new content pages before publish"
+          "whenToUse": "When you want per-route content-level SEO improvements — heading hierarchy (single H1, logical H2–H6), keyword placement, passage length for AI snippet candidacy (100–200 words per section), internal linking (minimum 3 contextual links per page), image alt text, and FAQ schema opportunities. Works one route at a time or across a set of routes, with a per-route checkpoint before any edits. Use after seo-implementer has applied technical fixes, or on new content pages before publish"
         }
       }
     }

@@ -80,6 +80,7 @@ Check for explicit `Allow` or `Disallow` directives for each known AI crawler. S
 | Crawler | User-Agent | Engine |
 |---|---|---|
 | OpenAI SearchBot | `OAI-SearchBot` | ChatGPT Browse / web search |
+| OpenAI ChatGPT-User | `ChatGPT-User` | ChatGPT conversational page-fetch (user-initiated) |
 | Anthropic | `Claude-SearchBot`, `Claude-User` | Claude.ai web search |
 | Perplexity | `PerplexityBot` | Perplexity.ai |
 
@@ -88,7 +89,6 @@ Check for explicit `Allow` or `Disallow` directives for each known AI crawler. S
 | Crawler | User-Agent | Note |
 |---|---|---|
 | OpenAI GPTBot | `GPTBot` | Training data only |
-| OpenAI ChatGPT-User | `ChatGPT-User` | Training data only |
 | Google Extended | `Google-Extended` | Opts out of AI training use; does NOT control AI Overviews or search grounding |
 | Common Crawl | `CCBot` | Training data aggregator |
 | Anthropic training | `ClaudeBot`, `anthropic-ai` | Training data only |

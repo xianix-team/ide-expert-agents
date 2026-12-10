@@ -106,7 +106,6 @@ Parse and validate:
 
 **Common issues to flag:**
 - Only debug keystore fingerprint present, no release fingerprint — App Links fail in production builds
-- Domain redirects on `/.well-known/` path — App Links verification does not follow redirects
 
 **Manual Verification (WebFetch cannot reliably determine):**
 - `Content-Type` header of assetlinks.json response (must be `application/json`)
@@ -129,7 +128,6 @@ Parse and validate:
 - Path patterns in `components` or `paths` cover the expected deep link paths
 
 **Common issues to flag:**
-- AASA file served via redirect — Apple's CDN caches AASA and does not follow redirects
 - `paths` uses `NOT /` exclusion patterns that accidentally block intended deep link paths
 - Domain present in AASA but missing from the entitlement (or vice versa)
 

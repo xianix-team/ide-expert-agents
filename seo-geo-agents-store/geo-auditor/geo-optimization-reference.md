@@ -8,11 +8,12 @@ Fallback values for `geo-auditor` when live fetches are unavailable.
 
 ### Search / grounding crawlers (blocking these prevents citation)
 
-| Engine | User-Agent string(s) |
-|---|---|
-| OpenAI SearchBot | `OAI-SearchBot` |
-| Anthropic Claude search | `Claude-SearchBot`, `Claude-User` |
-| Perplexity | `PerplexityBot` |
+| Engine | User-Agent string(s) | Note |
+|---|---|---|
+| OpenAI SearchBot | `OAI-SearchBot` | ChatGPT Browse / web search |
+| OpenAI ChatGPT-User | `ChatGPT-User` | ChatGPT conversational page-fetch (user-initiated) |
+| Anthropic Claude search | `Claude-SearchBot`, `Claude-User` | Claude.ai web search |
+| Perplexity | `PerplexityBot` | Perplexity.ai |
 
 Blocking these in `robots.txt` is a **Critical** GEO defect — the engine cannot use the site as a grounded source for real-time answers.
 
@@ -21,7 +22,6 @@ Blocking these in `robots.txt` is a **Critical** GEO defect — the engine canno
 | Engine | User-Agent string(s) | Note |
 |---|---|---|
 | OpenAI GPTBot | `GPTBot` | Training data crawl |
-| OpenAI ChatGPT-User | `ChatGPT-User` | Training data crawl |
 | Google Extended | `Google-Extended` | Opts out of AI training use; does NOT control AI Overviews or search grounding |
 | Common Crawl | `CCBot` | General training data aggregator |
 | Anthropic training | `ClaudeBot`, `anthropic-ai` | Training data crawl |

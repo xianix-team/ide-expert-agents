@@ -1,6 +1,6 @@
 ---
 name: rn-upgrade-guide
-description: "Guides a React Native version upgrade end-to-end: reads the installed version, fetches the official RN Upgrade Helper diff for the target version, identifies breaking changes and codemod availability, checks native module compatibility, then applies approved codemods and config changes. Supports bare React Native and Expo managed workflow. Fetches live upgrade diff from the React Native Upgrade Helper on each run. Use when upgrading React Native to a new major or minor version, when 'react-native upgrade' fails or is unclear, or when planning a version bump before a release."
+description: "Guides a React Native version upgrade end-to-end: reads the installed version, fetches the official RN Upgrade Helper diff for the target version, identifies breaking changes, checks native module compatibility, then applies approved config changes from the diff. Supports bare React Native and Expo managed workflow. Fetches live upgrade diff from the React Native Upgrade Helper on each run. Use when upgrading React Native to a new major or minor version, when 'react-native upgrade' fails or is unclear, or when planning a version bump before a release."
 tools:
   - Read
   - Glob
@@ -16,7 +16,7 @@ human-judgement: high
 
 Steps through a React Native version upgrade from the currently installed version to a chosen target, using the official RN Upgrade Helper diff as the ground truth for required changes.
 
-**Done when:** all approved codemods and config changes are applied, a change log is printed, and the user has a list of any remaining manual actions (native module upgrades, Xcode/Android Studio version requirements, manual diff items that have no codemod).
+**Done when:** all approved config changes from the upgrade diff are applied, a change log is printed, and the user has a list of any remaining manual actions (native module upgrades, Xcode/Android Studio version requirements, diff items that require manual application).
 
 ---
 

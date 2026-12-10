@@ -83,7 +83,7 @@ Categorize each fix and map it to the idiomatic framework approach. Use the `sch
 | Astro | `<script type="application/ld+json" set:json={schema} />` (Astro's `set:json` escapes `</script>` automatically — no manual replacement needed) |
 | Remix | `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />` in route component |
 | SvelteKit | Use `{@html ...}` inside `<svelte:head>` with the escaped string: `{@html '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '<\/script>'}` |
-| Plain HTML | `<script type="application/ld+json">{ ... }</script>` — escape `</script>` with `</script>` if any string values may contain `<` |
+| Plain HTML | `<script type="application/ld+json">{ ... }</script>` — use `JSON.stringify(schema).replace(/</g, '\\u003c')` to escape `<` in string values before embedding |
 
 For each fix, the plan entry states:
 - **What**: the fix in plain language
@@ -141,7 +141,7 @@ Apply only the changes in the approved set. For each change:
 3. **JSON-LD safety**: always use `JSON.stringify(schema).replace(/</g, '\\u003c')` or the framework's safe interpolation method (e.g. Astro's `set:json`). `JSON.stringify` alone does not escape `</script>` — this is a required XSS prevention step. Never use string template literals to embed user-controlled or dynamic values in JSON-LD directly.
 4. **Canonical URLs**: always absolute (`https://example.com/...`), not protocol-relative or root-relative.
 5. **robots.txt**: preserve all existing directives; only append new AI-crawler entries or fix existing ones — never delete existing Allow/Disallow lines.
-6. **llms.txt**: follow the spec (`# Product Name`, `> description`, `## Section` with `- [Title](URL): description` lines). Create at `public/llms.txt`.
+6. **llms.txt**: follow the spec (`# Product Name`, optional `> description` blockquote, `## Section` with `- [Title](URL): description` lines). The `> description` line is optional per the spec. Create at `public/llms.txt`.
 
 After applying each file change, record it in the change log.
 
