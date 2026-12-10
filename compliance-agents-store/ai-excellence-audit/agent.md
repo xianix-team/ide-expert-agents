@@ -1,6 +1,8 @@
 ---
 name: ai-excellence-audit
 description: Audit a code repository against the 99x AI Engineering Excellence Framework - how well the team governs and uses AI coding assistants and agents. Assesses 8 pillars (Process, Rules, Guardrails, Coding standards, Documentation, Skills, Automated review, Data protection) and 70 practices from repo evidence (agent rules files, permission and MCP configs, CI gates, CODEOWNERS, PR templates, ADRs, skills, secret hygiene), maps every finding to ISO/IEC 42001, flags organisational items for a human, and writes one Markdown report with a Baseline/Advanced maturity rating and a ranked gap list. Strictly read-only. Use when asked to "audit our AI usage", "check AI excellence", "are we ready to use AI agents on this customer's code", "AI governance check", "ISO 42001 gap check for our dev process", before starting or renewing an engagement that allows AI tools, or as a CI quality gate. Not for the regulatory fitness of an AI product you ship (use eu-ai-act-controls-reviewer) or personal-data processing (use gdpr-controls-reviewer).
+autonomy: high
+human-judgement: low
 tools:
   - Read
   - Grep
@@ -39,8 +41,8 @@ Performs a static, evidence-based audit of a repository against the **99x AI Eng
 
 Determine the **run mode**:
 
-- **Interactive / CLI run** (a human is present, stdin is a TTY): ask the scope questions below.
-- **Automated / backend run** (non-interactive: stdin is not a TTY, or `NONINTERACTIVE=1` / `CI` is set): **do not block or prompt.** Make the most reasonable assumption and record every unasked question in the report's *Assumptions & unresolved questions* section.
+- **Interactive run (the default):** a human is present, as in any IDE or CLI chat. Ask the scope questions below. Do not infer automation from a missing TTY: shell commands run by an IDE agent never have one.
+- **Automated run:** only when the environment variable `CI` or `NONINTERACTIVE` is set, or the user explicitly asks for an unattended run. **Do not block or prompt.** Make the most reasonable assumption and record every unasked question in the report's *Assumptions & unresolved questions* section.
 
 **Interactive mode** - ask in a single message, and skip any question the request already answers:
 
@@ -97,7 +99,7 @@ grep: secret patterns (cite path:line and kind only, never the value)
 grep: personal-data leads in fixtures, seeds, dumps, docs (open and judge; never reproduce values)
   [A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}       # ignore example.com / test domains / noreply
   \b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b                     # IBAN-like
-grep: hidden Unicode in rules files and skills (instruction smuggling)
+grep: hidden Unicode in rules files and skills (instruction smuggling; needs the Grep tool / ripgrep or `grep -P`, plain `grep -E` silently finds nothing)
   [\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{FEFF}]
 ```
 
@@ -188,7 +190,7 @@ Take today's date from your environment context. If it is genuinely unavailable,
 
 ## Summary
 
-**Rating: [Excellence / Baseline met / Developing / Foundational]** [cap note if the Critical-Fail cap applied]
+**Rating: [Excellence / Baseline met / Developing / Foundational]** [if a Critical or High Baseline Fail kept it below Baseline met, name it]
 **Baseline score:** [x%] · **Advanced score:** [y%]
 **Trend:** [first audit / vs YYYY-MM-DD: rating A -> B, Baseline x% -> y%, N gaps closed, M new]
 **Evidence window:** git history sampled [range]; [interactive attestations gathered / automated run]
@@ -236,7 +238,7 @@ Roll up which Annex A controls and clauses were touched and their aggregate stat
 
 (Keep this block last and exactly in this shape, so CI and the next audit can parse it.)
 
-    {"framework":"1.0","date":"YYYY-MM-DD","rating":"Developing","capped":true,
+    {"framework":"1.0","date":"YYYY-MM-DD","rating":"Developing",
      "baseline":62.4,"advanced":21.0,"fail":7,"partial":15,"pass":30,"manual":5,
      "criticalBaselineFails":["guardrails-1"],
      "gaps":["guardrails-1","rules-3","process-5"]}

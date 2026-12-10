@@ -28,7 +28,7 @@ Compute the scores from the A2 formulas, then apply the first matching rating, t
 | **Developing** | Baseline score 50-79.9%, OR Baseline score ≥ 80% but a Baseline `Fail` on a Critical or High control exists. |
 | **Foundational** | Baseline score < 50%. |
 
-**Cap:** any Baseline `Fail` on a **Critical** control caps the rating at **Developing**, whatever the score. Say so next to the rating.
+A Baseline `Fail` on any Critical or High control therefore always rules out **Baseline met** and **Excellence**, whatever the score. When that is the only thing holding back a score of 80% or more, name the failing control next to the rating.
 
 ### Priority ranking
 

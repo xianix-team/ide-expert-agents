@@ -85,19 +85,19 @@ Each control is pre-classified by how much a repository can prove:
 
 | Rating | Condition |
 |---|---|
-| **Excellence** | Baseline met, and Advanced score ≥ 60% |
+| **Excellence** | Baseline met, and Advanced score ≥ 60% over at least 3 reviewed Advanced controls |
 | **Baseline met** | Baseline score ≥ 80%, no `Fail` on a Critical or High Baseline control |
 | **Developing** | Baseline score 50-79.9%, or a Critical/High Baseline `Fail` |
 | **Foundational** | Baseline score below 50% |
 
-Any Baseline `Fail` on a **Critical** control (for example, secrets in the repo, or an AI workflow that can merge) caps the rating at Developing, whatever the score. Scores weight each control by severity (Critical 3, High 2, Medium 1.5, Low 1). Full rules: [`framework-reference.md`](framework-reference.md).
+A Baseline `Fail` on a Critical or High control (for example, secrets in the repo, or an AI workflow that can merge) rules out Baseline met and Excellence, whatever the score. Scores weight each control by severity (Critical 3, High 2, Medium 1.5, Low 1). Full rules: [`framework-reference.md`](framework-reference.md).
 
 ### Example report excerpt (illustrative)
 
 ```markdown
 ## Summary
 
-**Rating: Developing** (capped: Baseline Fail on Critical control "Least-privilege agent permissions")
+**Rating: Developing** (Baseline Fail on Critical control "Least-privilege agent permissions")
 **Baseline score:** 62.4% · **Advanced score:** 21.0%
 
 | Pillar | Reviewed | Pass | Partial | Fail | Baseline | Advanced |
@@ -124,9 +124,9 @@ The agent is a prompt, so it runs inside the engineer's own IDE agent, which alr
 | Cursor | `/` then `ai-excellence-audit` in agent mode |
 | GitHub Copilot (VS Code) | `/` then `ai-excellence-audit` in agent mode |
 
-**As a native skill** (no MCP server): run `scripts/install-skills.sh` from the repo root and pick `ai-excellence-audit`; it installs to `.claude/skills/`, `.github/skills/` or `.cursor/skills/`.
+**As a native skill** (no MCP server): run `scripts/install-skills.sh` from the repo root and pick `ai-excellence-audit`; it installs to `.claude/skills/`, `.github/skills/` or `.cursor/skills/`. The installer also copies `templates/` into the skill folder. It is only the maintainer guide and is never part of the prompt.
 
-**In a pipeline:** the agent has an automated mode. When stdin is not a TTY, or `CI` / `NONINTERACTIVE` is set, it does not prompt: it records its assumptions, makes no network calls, and writes a dated report. The report ends with a fixed-shape JSON block (rating, scores, Critical Baseline fails, gap IDs) that a pipeline step can parse to pass or fail the build. Run your agent CLI non-interactively with the skill installed and publish the report as a build artifact. Adapt the invocation to your tooling and verify it on a test repo before relying on it as a gate.
+**In a pipeline:** the agent has an automated mode. Interactive is the default, because IDE agents never have a TTY. When `CI` or `NONINTERACTIVE` is set (or you ask for an unattended run), it does not prompt: it records its assumptions, makes no network calls, and writes a dated report. The report ends with a fixed-shape JSON block (rating, scores, Critical Baseline fails, gap IDs) that a pipeline step can parse to pass or fail the build. Run your agent CLI non-interactively with the skill installed and publish the report as a build artifact. Adapt the invocation to your tooling and verify it on a test repo before relying on it as a gate.
 
 **Good moments to run it:** before starting or renewing an engagement that allows AI tools; when onboarding a repo to agentic development; after a major change to agent configuration; on a regular cadence (for example quarterly) to track the rating.
 
@@ -170,6 +170,6 @@ The compliance agents use the same ISO/IEC 42001 Annex A numbering, and `agentic
 ## Maintaining it
 
 - The controls in `controls-*.md` mirror the framework's practices and carry the framework version (currently **v1.0, October 2026**). When the framework changes, update the matching rows and the version; see [`templates/ADDING-A-FRAMEWORK-MODULE.md`](templates/ADDING-A-FRAMEWORK-MODULE.md).
-- `README.md` and `templates/` are not served to the model; everything else in this folder is concatenated into the prompt.
+- `README.md` and `templates/` are not served to the model (the install script still copies `templates/`); everything else in this folder is concatenated into the prompt.
 - After any change: update `catalog.json`, then run `npm run docs` and `npm run check` in `mcp-server/`.
 - Keep content generic: no customer names, credentials or internal specifics (see `CONTRIBUTING.md`).
