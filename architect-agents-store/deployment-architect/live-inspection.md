@@ -4,9 +4,9 @@ Used in S3 (authentication) and S4 (discovery). Every command here is read-only.
 
 ## Secret-safe queries
 
-Several "show" commands return secret values: app settings, environment variables, connection strings, and task definitions. **Always project names only**, as in the examples below. If a value is printed anyway, don't repeat it. Report that a credential-like value is stored in plain configuration and where, by setting name.
+Several "show" commands return secret values: app settings, environment variables, connection strings, task definitions, Kubernetes pod specs, Helm values, and webhook URLs. They then end up in the model's context and the session transcript, even if they are never repeated. **Always project names only**, as in the examples below. If a value is printed anyway, don't repeat it. Report that a credential-like value is stored in plain configuration and where, by setting name.
 
-Never run: `az keyvault secret show`, `az webapp config appsettings list` without a name-only `--query`, `az storage account keys list`, `az cosmosdb keys list`, `aws secretsmanager get-secret-value`, `aws ssm get-parameter --with-decryption`, `gcloud secrets versions access`, `kubectl get secret -o yaml|json`, `terraform show`, or `terraform state pull`.
+Never run: `az keyvault secret show`, `az webapp config appsettings list` without a name-only `--query`, `az storage account keys list`, `az cosmosdb keys list`, `aws secretsmanager get-secret-value`, `aws ssm get-parameter --with-decryption`, `gcloud secrets versions access`, `kubectl get secret -o yaml|json`, `kubectl get` or `kubectl describe` on pods or workloads with full output (`-o yaml|json`), `terraform show`, or `terraform state pull`.
 
 ---
 
@@ -68,7 +68,7 @@ az monitor diagnostic-settings list --resource <RESOURCE_ID> --output json
 az monitor log-analytics workspace list --resource-group <RG> --query "[].{name:name, retentionDays:retentionInDays}" --output json
 az monitor metrics alert list --resource-group <RG> --output json
 az monitor scheduled-query list --resource-group <RG> --output json
-az monitor action-group list --resource-group <RG> --output json
+az monitor action-group list --resource-group <RG> --query "[].{name:name, enabled:enabled, emails:emailReceivers[].name, webhooks:webhookReceivers[].name}" --output json   # webhook URLs can hold tokens
 
 # Posture and recommendations
 az advisor recommendation list --query "[?contains(resourceMetadata.resourceId, '<RG>')]" --output json
@@ -143,7 +143,7 @@ aws budgets describe-budgets --account-id <ACCOUNT_ID> --output json
 
 Cost Explorer (`aws ce get-cost-and-usage`) is charged per request. Ask before using it.
 
-**Change history:** `aws cloudtrail lookup-events --lookup-attributes AttributeKey=ReadOnly,AttributeValue=false --start-time <30-days-ago> --max-results 200 --query "Events[].{time:EventTime, name:EventName, user:Username, source:EventSource}"`. Writes by identities other than the pipeline role are out-of-band changes. For CloudFormation stacks, `aws cloudformation describe-stack-resource-drifts --stack-name <STACK>` reads the last drift detection.
+**Change history:** `aws cloudtrail lookup-events --lookup-attributes AttributeKey=ReadOnly,AttributeValue=false --start-time <30-days-ago> --max-results 200 --query "Events[].{time:EventTime, name:EventName, user:Username, source:EventSource}"`. Writes by identities other than the pipeline role are out-of-band changes. For CloudFormation stacks, `aws cloudformation describe-stack-resource-drifts --stack-name <STACK> --query "StackResourceDrifts[].{id:LogicalResourceId, type:ResourceType, status:StackResourceDriftStatus, properties:PropertyDifferences[].PropertyPath}"` reads the last drift detection, without the property values.
 
 ## GCP
 
@@ -152,13 +152,14 @@ Cost Explorer (`aws ce get-cost-and-usage`) is charged per request. Ask before u
 gcloud asset search-all-resources --scope=projects/<PROJECT_ID> --format=json     # needs Cloud Asset API
 
 # Compute
-gcloud run services list --project=<PROJECT_ID> --format=json
+gcloud run services list --project=<PROJECT_ID> --format="json(metadata.name, metadata.labels, status.url)"   # the full output prints env values
 gcloud run services describe <SERVICE> --region=<REGION> --project=<PROJECT_ID> --format="json(spec.template.metadata.annotations, spec.template.spec.serviceAccountName, spec.template.spec.containers[].env[].name, metadata.annotations)"   # env names only
 gcloud compute instances list --project=<PROJECT_ID> --format="json(name, zone, machineType, status, networkInterfaces[].accessConfigs[].natIP, serviceAccounts[].email, shieldedInstanceConfig)"
 gcloud compute instance-groups managed list --project=<PROJECT_ID> --format=json
 gcloud container clusters list --project=<PROJECT_ID> --format="json(name, location, currentMasterVersion, privateClusterConfig, masterAuthorizedNetworksConfig, workloadIdentityConfig, releaseChannel, nodePools[].{name:name, autoscaling:autoscaling, locations:locations})"
-gcloud functions list --project=<PROJECT_ID> --format=json
-gcloud app versions list --project=<PROJECT_ID> --format=json
+# Functions: env vars are left out on purpose, as the full output prints their values. Take the names from the IaC, or mark the check 🔍
+gcloud functions list --project=<PROJECT_ID> --format="json(name, runtime, state, status, serviceAccountEmail, ingressSettings, buildConfig.runtime, serviceConfig.serviceAccountEmail, serviceConfig.ingressSettings)"
+gcloud app versions list --project=<PROJECT_ID> --format="json(id, service, traffic_split, version.runtime, version.env, version.servingStatus)"
 
 # Networking
 gcloud compute networks list --project=<PROJECT_ID> --format=json
@@ -185,7 +186,7 @@ gcloud iam workload-identity-pools list --location=global --project=<PROJECT_ID>
 # Monitoring
 gcloud logging sinks list --project=<PROJECT_ID> --format=json
 gcloud logging buckets list --location=global --project=<PROJECT_ID> --format="json(name, retentionDays)"
-gcloud monitoring channels list --project=<PROJECT_ID> --format=json
+gcloud monitoring channels list --project=<PROJECT_ID> --format="json(name, type, displayName, enabled)"   # labels can hold webhook tokens
 gcloud alpha monitoring policies list --project=<PROJECT_ID> --format=json
 
 # Posture and recommendations
@@ -203,12 +204,14 @@ Confirm the context first (S3). Then:
 
 ```bash
 kubectl get namespaces -o json
-kubectl get deploy,sts,ds -n <NS> -o json          # replicas, probes, resources, securityContext, image tags
+# Workloads, then one line per container. Env: names only, with the secret or config map each one references. No reference means a plain value
+kubectl get deploy,sts,ds -n <NS> -o jsonpath='{range .items[*]}{.kind}/{.metadata.name} replicas={.spec.replicas} grace={.spec.template.spec.terminationGracePeriodSeconds} podSecurity={.spec.template.spec.securityContext}{"\n"}{range .spec.template.spec.containers[*]}  {.name} image={.image} resources={.resources} security={.securityContext} readiness={.readinessProbe.periodSeconds} liveness={.livenessProbe.periodSeconds} startup={.startupProbe.periodSeconds}{"\n"}{range .env[*]}    env {.name} secret={.valueFrom.secretKeyRef.name} config={.valueFrom.configMapKeyRef.name}{"\n"}{end}{end}{end}'
 kubectl get svc,ingress -n <NS> -o json            # exposure
 kubectl get hpa,pdb,networkpolicy -n <NS> -o json
 kubectl get secrets -n <NS> -o name                # names only, never -o yaml/json
 kubectl get clusterrolebindings -o json            # cluster-admin bindings
-kubectl get applications -A -o json                # Argo CD, if present
+# Argo CD, if present. Helm values and parameters can hold secrets, so they are left out
+kubectl get applications -A -o custom-columns='NAME:.metadata.name,PATH:.spec.source.path,PATHS:.spec.sources[*].path,REVISION:.spec.source.targetRevision,AUTOSYNC:.spec.syncPolicy.automated,SYNC:.status.sync.status,HEALTH:.status.health.status'
 ```
 
 ## Pipeline platforms
@@ -217,7 +220,7 @@ kubectl get applications -A -o json                # Argo CD, if present
 # GitHub
 gh run list --limit 30 --json workflowName,conclusion,event,headBranch,createdAt
 gh secret list                                     # names only
-gh variable list
+gh variable list --json name                       # names only
 gh api repos/{owner}/{repo}/environments                       # protection rules, reviewers
 gh api repos/{owner}/{repo}/branches/<DEFAULT_BRANCH>/protection   # needs admin; a 404 may mean no protection or no access, so record which
 gh api repos/{owner}/{repo}/actions/permissions
@@ -226,7 +229,7 @@ gh api repos/{owner}/{repo}/actions/permissions
 az pipelines list --output json
 az pipelines runs list --top 30 --output json
 az devops service-endpoint list --output json      # check authorization scheme: WorkloadIdentityFederation vs ServicePrincipal secret
-az pipelines variable-group list --output json     # secret values are masked; record names only
+az pipelines variable-group list --query "[].{name:name, variables:keys(variables)}" --output json   # names only
 az repos policy list --output json                 # branch policies
 
 # GitLab

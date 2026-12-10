@@ -15,7 +15,7 @@ Where the engineer supplied an NFR spec or targets in S0, those override the def
 | **Medium** | Weakens resilience, security in depth, or operability. Plan it. | Unpinned modules; no plan output on PRs; log retention under 30 days |
 | **Low** | Hygiene and cost. Do opportunistically. | Missing tags; oversized non-prod SKU; inconsistent naming |
 
-Raise severity one level for prod and for internet-facing resources. Lower it one level for isolated non-prod, and state the adjustment in the finding.
+Start from the meaning column, then adjust by **at most one level in total**: up for prod or internet-facing resources, down for isolated non-prod. State the adjustment in the finding. Don't adjust when the severity already accounts for the environment or exposure: the examples above and the drift defaults below are final.
 
 ## Drift classes
 

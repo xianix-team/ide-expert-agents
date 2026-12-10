@@ -109,6 +109,12 @@ Overall rating: **At risk** if any Critical finding, or more than three High. **
 
 [Say how drift was determined: manual reconciliation, or the native preview command that was approved and run.]
 
+## Environment parity
+[Only when several environments are in scope; otherwise "Not applicable". How this environment differs from the others, and whether each difference is intended.]
+
+| Aspect | This environment | Other environment | Intended? | Finding |
+|---|---|---|---|---|
+
 ## Accepted risks
 | Finding | Reason given | Accepted by |
 |---|---|---|
@@ -150,7 +156,7 @@ graph TD
 ```
 Infrastructure Review — Complete
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Application / env:   [name] / [env]
+Application / env:   [name] / [env, or each env in scope]
 Mode:                [Full review / Code only / Live only]
 Evidence:            [N] IaC files, [N] pipelines, [N] live resources
 Overall:             [Healthy / Needs attention / At risk]
@@ -166,6 +172,7 @@ Top recommendations:
 Reports:
   [path to as-deployed doc]
   [path to infrastructure review]
+  [repeat for each env]
 
 Next: [agent name] to [what it does with this review]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

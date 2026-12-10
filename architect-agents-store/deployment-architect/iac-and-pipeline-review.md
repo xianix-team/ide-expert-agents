@@ -27,7 +27,7 @@ Then Grep for the signals the rubric needs instead of reading every file:
 
 - **State and backends:** `backend "`, `terraform.tfstate` files committed, `use_lockfile`, `dynamodb_table`.
 - **Pinning:** `required_version`, `required_providers`, `source = "git::` without `?ref=`, `uses: .*@(main|master|v?\d+)$` (unpinned actions).
-- **Secrets in code:** `password\s*=\s*"`, `secret`, `access_key`, `client_secret`, `AccountKey=`, `-----BEGIN`, `AKIA[0-9A-Z]{16}`. Report the location only and never copy the value into the report.
+- **Secrets in code:** `password\s*=\s*"`, `secret`, `access_key`, `client_secret`, `AccountKey=`, `-----BEGIN`, `AKIA[0-9A-Z]{16}`. Search with file-and-line output only, such as `grep -rHnEo "<pattern>" <path> | cut -d: -f1,2`, so the matched value isn't printed. Report the location only and never copy the value into the report.
 - **Exposure:** `0.0.0.0/0`, `"*"` in source address prefixes, `public_network_access_enabled\s*=\s*true`, `publicly_accessible\s*=\s*true`, `allow_blob_public_access`, `acl\s*=\s*"public`.
 - **Protection:** `prevent_destroy`, `deletion_protection`, `ignore_changes`.
 - **Pipeline auth and gates:** `id-token: write`, `azure/login`, `aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `role-to-assume`, `AWS_SECRET_ACCESS_KEY`, `ARM_CLIENT_SECRET`, `credentials_json`, `environment:`, `pull_request_target`, `permissions:`, `continue-on-error: true`, `|| true`, `-auto-approve`.
@@ -41,7 +41,7 @@ Offer these only if they are already on `PATH` (`command -v <tool>`). Ask before
 | Tool | Command (read-only) | Notes |
 |---|---|---|
 | terraform / tofu | `terraform fmt -check -recursive -diff` | Writes nothing |
-| terraform validate | `terraform init -backend=false -input=false` then `terraform validate` | `init` writes `.terraform/` into the working tree and downloads providers. Ask first |
+| terraform validate | `terraform init -backend=false -input=false -lockfile=readonly` then `terraform validate` | `init` writes `.terraform/` into the working tree and downloads providers. Ask first. `-lockfile=readonly` stops it changing the tracked `.terraform.lock.hcl`. If it fails because the lock file is missing or out of date, record that and skip validation |
 | tflint | `tflint --recursive` | May need `tflint --init` to download plugins. Ask first |
 | checkov | `checkov -d <path> --compact --quiet` | Terraform, Bicep, ARM, CloudFormation, Kubernetes, Dockerfile, GitHub Actions |
 | trivy | `trivy config <path>` | IaC misconfiguration; `trivy fs --scanners secret <path>` for secrets |
@@ -59,6 +59,9 @@ Offered in S4, step 5, and run only after the engineer approves the exact comman
 
 - They execute the repository's IaC code with the engineer's credentials. Terraform `external` data sources, local-exec in data sources, CDK synth, and Pulumi programs run arbitrary code. Read them first, and decline if anything looks unsafe.
 - They need the backend and state access. State contains secrets, so never print `terraform show` or `terraform state pull` output.
+- Their output can print property values, including environment variables. Summarise it as resource, property, and type of change, and never copy values into the report.
+- Terraform and OpenTofu need an initialised backend first, and the `-backend=false` init from S2 isn't enough. Include `terraform init -input=false -lockfile=readonly` in the same approval request. It writes `.terraform/` and downloads providers. Never add `-upgrade`, `-migrate-state`, `-reconfigure`, or `-force-copy`.
+- CDK and Pulumi can write local files. Pulumi needs the engineer to be logged in with the stack already created. Don't run `pulumi login` or `pulumi stack init`.
 - They must not acquire a lock that blocks the team's pipeline, and they must never write a plan that someone could apply by mistake.
 
 | Tool | Command | Why this form |
@@ -66,8 +69,8 @@ Offered in S4, step 5, and run only after the engineer approves the exact comman
 | Terraform / OpenTofu | `terraform plan -refresh-only -lock=false -input=false -no-color` | Shows live versus state without proposing changes; no lock; no `-out` file |
 | Terraform (code vs live) | `terraform plan -lock=false -input=false -no-color` | Shows what an apply would change, which is the drift between code and reality |
 | Bicep / ARM | `az deployment group what-if --resource-group <RG> --template-file <file> --parameters <params> --no-pretty-print` | Preview only |
-| CloudFormation | `aws cloudformation describe-stack-resource-drifts --stack-name <STACK>` reads the last detection. `detect-stack-drift` starts a new detection: it doesn't change resources but is an API action, so ask | |
-| CDK | `cdk diff` | Runs synth (code execution) |
-| Pulumi | `pulumi preview --diff --non-interactive` | No `--refresh` unless approved |
+| CloudFormation | The `describe-stack-resource-drifts` query in `live-inspection.md` reads the last detection. `detect-stack-drift` starts a new detection: it doesn't change resources but is an API action, so ask | |
+| CDK | `cdk diff --no-change-set --no-lookups --output "$(mktemp -d)"` | Runs synth (code execution). Without these flags, `cdk diff` can create a temporary change set in the account and write `cdk.out/` and `cdk.context.json` to the repo |
+| Pulumi | `pulumi preview --stack <STACK> --diff --non-interactive` | No `--refresh` unless approved |
 
 Never run `apply`, `deploy`, `up`, `destroy`, `import`, `state rm`, `state mv`, `taint`, or `force-unlock`. If a preview fails on auth or backend access, record it as a coverage gap and fall back to the manual reconciliation.
