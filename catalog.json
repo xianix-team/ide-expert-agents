@@ -110,7 +110,7 @@
       }
     },
     "qa-agents-store": {
-      "description": "Testing and quality assurance — OWASP static security scanning, black-box / white-box / smoke & sanity / exploratory testing, UI/UX & WCAG accessibility audits, Playwright test authoring from explored sessions, test case generation from specs, diffs, or code alone, and bug reports from annotated screenshots",
+      "description": "Testing and quality assurance — OWASP static security scanning, black-box / white-box / smoke & sanity / exploratory testing, UI/UX & WCAG accessibility audits, Playwright test authoring from explored sessions, test case generation from specs, diffs, or code alone, epic-level QA planning (spec-quality gate, QA level, estimate, test plan and cases), and bug reports from annotated screenshots",
       "agents": {
         "owasp-security-scanner": {
           "title": "OWASP Security Scanner",
@@ -151,6 +151,10 @@
         "test-case-generator": {
           "title": "Test Case Generator",
           "whenToUse": "When you want structured functional, edge, negative, and regression test cases generated from a feature spec, a git diff/PR, or both. Cases are grounded in the actual codebase and priority-ranked — it does not write or scaffold test code"
+        },
+        "epic-test-plan": {
+          "title": "Epic Test Plan",
+          "whenToUse": "When you have an epic requirement (ticket, file, pasted text or meeting transcript) and need the full QA documentation set from the requirement alone, without reading the code: a spec-quality gate, a QA level recommendation, a scope mindmap, test cases with happy-path automation candidates, an uncapped hours estimate, a test plan and an impact analysis. Also for an estimate-only run, or a plain-language justification of the estimate for a client"
         }
       }
     },
