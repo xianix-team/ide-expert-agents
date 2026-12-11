@@ -108,7 +108,7 @@ Every skill and runbook in the library, by store. Each line gives the skill's au
 
 - `requirement-analyzer` (A: High, HJ: High) — When a requirement or stated intent needs to be critically evaluated before it's scoped or built. Applies the Paul-Elder Critical Thinking Framework — deconstructs the requirement into its Elements of Reasoning, stress-tests each against the nine Essential Intellectual Standards, then uses the seven Intellectual Traits as a reflective pass to catch blind spots — surfacing hidden assumptions, missing viewpoints, logical gaps, and clarifying questions for the requirement's owner
 
-### audit
+### skill-engineering
 
 - `skill-inspector` (A: High, HJ: Medium) — Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints. For an application built with agents, use `agentic-ai-reviewer`
 

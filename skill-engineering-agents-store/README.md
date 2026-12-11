@@ -1,6 +1,6 @@
-# Audit Agents Store
+# Skill Engineering Agents Store
 
-Agents that audit AI skills and agents themselves — what they do, what they can reach, and whether they are healthy enough to use.
+Agents that work on AI skills and agents themselves, starting with inspection: what a skill does, what it can reach, and whether it is healthy enough to use.
 
 All agents in this store are served via the repository's MCP server. See [mcp-server/README.md](../mcp-server/README.md) for setup instructions.
 

@@ -333,8 +333,8 @@
         }
       }
     },
-    "audit-agents-store": {
-      "description": "Audits of AI skills and agents themselves — what a skill does, its security and privacy, the endpoints and external systems it interacts with, and its overall health before it is installed or published",
+    "skill-engineering-agents-store": {
+      "description": "Skill engineering — agents that work on AI skills and agents themselves, starting with inspection: what a skill does, its security and privacy, the endpoints and external systems it interacts with, and its overall health before it is installed or published",
       "agents": {
         "skill-inspector": {
           "title": "Skill Inspector",
