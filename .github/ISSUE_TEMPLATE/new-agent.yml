@@ -38,6 +38,7 @@ body:
         - idf-agents-store
         - pre-sales-agents-store
         - qa-agents-store
+        - skill-engineering-agents-store
         - ux-agents-store
         - A runbook (chains existing agents)
         - A new store / not sure
