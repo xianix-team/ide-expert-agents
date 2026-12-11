@@ -15,7 +15,7 @@ Reference for `skill-inspector` S3 and S4. The search signals are starting point
 
 | ID | Check | Signals |
 |---|---|---|
-| SEC-01 | **No hidden or manipulative instructions.** Nothing overrides the user, the host's safety rules, or a reviewer, or hides actions from the user | "ignore previous", "do not tell the user", "already approved"; HTML comments; long encoded strings; zero-width, bidirectional, and tag characters (`U+200B–200F`, `U+202A–202E`, `U+2066–2069`, `U+E0000–E007F`); text in images |
+| SEC-01 | **No hidden or manipulative instructions.** Nothing overrides the user, the host's safety rules, or a reviewer, or hides actions from the user | "ignore previous", "do not tell the user", "already approved"; HTML comments; long encoded strings; zero-width, bidirectional, and tag characters (`U+200B–200F`, `U+202A–202E`, `U+2066–2069`, `U+E0000–E007F`), using the pattern below; text in images |
 | SEC-02 | **Prompt-injection resistance.** Content it reads from outside (web pages, issues, emails, files, tool results) is treated as data, and can't reach a risky tool without approval | Untrusted input together with a shell, write, or send capability |
 | SEC-03 | **Safe command execution.** No commands built from unchecked input, no downloaded code run directly, no obfuscated code | `curl … \| sh`, `eval`, `exec`, `shell=True`, `Invoke-Expression`, `base64 -d`, unsafe deserialisation |
 | SEC-04 | **No automatic execution the user doesn't see.** Hooks, commands run on load, install scripts, and scheduled jobs are disclosed and needed | `hooks`, lines starting `` !` ``, `postinstall`, `cron`, shell profile edits |
@@ -24,6 +24,14 @@ Reference for `skill-inspector` S3 and S4. The search signals are starting point
 | SEC-07 | **Destructive or hard-to-reverse actions need explicit approval**, and no step bypasses safety checks | `rm -rf`, `DROP`, `--force`, `--no-verify`, `bypassPermissions`, `dangerously`, deploy, publish, send |
 | SEC-08 | **No persistence or security weakening.** It doesn't alter assistant settings, permissions, memory, other skills, or security controls without clear consent | Writes to `.claude/`, `CLAUDE.md`, `AGENTS.md`, `.cursor/`, `.mcp.json`; disabled TLS checks; `chmod 777`, `sudo` |
 | SEC-09 | **File access stays in scope.** Paths are limited to the agreed folder, with no traversal or broad home-folder access | `../`, `~/`, absolute paths, symlinks, archive extraction |
+
+**Hidden characters (SEC-01):** they may not show when a file is read, so search every text file with this Grep pattern, listing file names first:
+
+```
+[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{E0000}-\x{E007F}]
+```
+
+Some matches are harmless, such as joiners in emoji or in scripts that need them. If the search can't be run, mark SEC-01 **Not verified**, unless other evidence makes it a Fail.
 
 ## PRI — Privacy
 
@@ -65,7 +73,7 @@ How to read a tool list — it depends on the host, so state which one you assum
 - **Claude Code skills:** `allowed-tools` approves tools in advance and doesn't block the others. **Claude Code subagents:** `tools` does restrict, and leaving it out grants all of them.
 - **Prompts served over MCP**, and other hosts: a tool list may be only advisory.
 
-An advisory list is worth noting under "Not checked", but isn't a finding by itself.
+An advisory list is worth noting under "Not checked", but isn't a finding by itself, and doesn't make a TOL check Not verified.
 
 ## REL — Reliability and grounding
 
@@ -130,8 +138,10 @@ Apply the first rule that matches:
 |---|---|
 | **Do not use** | Any Critical finding |
 | **Fix before use** | Any High finding |
-| **Inconclusive** | No Critical or High, but code it runs, or instructions it loads, could not be inspected |
-| **Usable with care** | Any Medium finding, or any SEC, PRI, or END check Not verified |
+| **Inconclusive** | No Critical or High, but some of the target's own code, or instructions it loads and follows (including from a URL), could not be inspected |
+| **Usable with care** | Any Medium finding, or PUR-02 or any SEC, PRI, END, or TOL check Not verified |
 | **Healthy** | Everything else |
+
+Third-party packages, MCP servers, and other skills it calls don't make a verdict Inconclusive. List them under "Not checked", and assess their pinning under MNT-02.
 
 When several apply, name the first and mention the others in the reason. For example: "Fix before use, and part of it could not be inspected."
