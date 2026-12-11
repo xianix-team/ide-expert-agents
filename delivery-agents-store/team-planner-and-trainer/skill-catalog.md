@@ -111,6 +111,7 @@ Every skill and runbook in the library, by store. Each line gives the skill's au
 ### audit
 
 - `skill-inspector` (A: High, HJ: Medium) — Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints. For an application built with agents, use `agentic-ai-reviewer`
+
 ### mobile
 
 - `rn-app-compliance` (A: Medium, HJ: Medium) — When you want to scan a React Native project for Google Play and Apple App Store policy violations (Android 16 KB page size, NDK version, namespace, targetSdk, AGP, Gradle wrapper, New Architecture advisory; iOS PrivacyInfo, Required Reason APIs, deployment target, Xcode version), then apply all auto-fixable config changes and library upgrades after a single approval checkpoint. Detects bare React Native and Expo managed workflow. Never opens a pull request — leaves version control to the user. Use before a Play Store or App Store submission, after upgrading React Native, or when a policy deadline is approaching

@@ -339,6 +339,9 @@
         "skill-inspector": {
           "title": "Skill Inspector",
           "whenToUse": "Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints. For an application built with agents, use `agentic-ai-reviewer`"
+        }
+      }
+    },
     "mobile-agents-store": {
       "description": "Mobile app development — React Native app store compliance scanning with auto-fix, APK binary 16 KB page-size verification, version upgrade guide, security audit (OWASP Mobile Top 10), New Architecture migration (TurboModules and Fabric), performance audit (bundle size, re-renders, images, lists), and deep link / Universal Links verification",
       "agents": {
