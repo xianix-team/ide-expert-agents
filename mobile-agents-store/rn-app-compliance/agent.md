@@ -63,8 +63,8 @@ Extract from the fetched content:
 | Check | Threshold | Severity |
 |---|---|---|
 | `targetSdkVersion` / `compileSdkVersion` | ≥ 36 | Error |
-| Android Gradle Plugin | ≥ 8.5.1 | Warning |
-| Gradle wrapper | ≥ 8.6 | Warning |
+| Android Gradle Plugin | ≥ 8.9.1 | Warning |
+| Gradle wrapper | ≥ 8.11.1 | Warning |
 | NDK version | ≥ 27.0 | Warning |
 | 16 KB page size (`gradle.properties` + cmake arg) | required | Error |
 | `namespace` in `app/build.gradle` | required | Error |
@@ -107,7 +107,10 @@ Fail (Error) if missing — AGP 8+ requires `namespace` in every module; without
 
 **16 KB page size alignment**
 
-Read `android/gradle.properties`. Check for `android.bundle.enableUncompressedNativeLibs=true`.
+Branch on the AGP version found above:
+
+- **AGP ≥ 8.5.1**: Read `android/app/build.gradle`. Check for `packaging { jniLibs { useLegacyPackaging` set to `false` (or absent, which is the safe default on 8.5.1+). Fail if `useLegacyPackaging` is explicitly set to `true` — that compresses `.so` files and prevents 16 KB alignment.
+- **AGP < 8.5.1**: Read `android/app/build.gradle` and `android/gradle.properties`. Check for `jniLibs.useLegacyPackaging = true` (or `useLegacyPackaging true`) in the `packagingOptions` / `packaging` block to confirm libraries are compressed (the supported path on older AGP). On AGP ≤ 8.0 also check that `android.bundle.enableUncompressedNativeLibs=false` is set in `gradle.properties`. Fail if neither condition is met.
 
 Read `android/app/build.gradle`. If an `externalNativeBuild` / `cmake` block exists, check for `-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON` in `arguments` or `cppFlags`. Only fail this sub-check if CMake is actually used.
 
@@ -127,7 +130,7 @@ classpath 'com.android.tools.build:gradle:X.Y.Z'       // Groovy
 classpath("com.android.tools.build:gradle:X.Y.Z")      // KTS
 id("com.android.application") version "X.Y.Z"           // plugins DSL
 ```
-Fail (Warning) if version < 8.5.1.
+Fail (Warning) if version < 8.9.1.
 
 **NDK version** *(required for 16 KB page size support)*
 
@@ -135,7 +138,7 @@ Read `android/app/build.gradle`. Check for `ndkVersion` inside the `android {}` 
 
 **Gradle wrapper version**
 
-Read `android/gradle/wrapper/gradle-wrapper.properties`. Extract version from `distributionUrl`. Fail (Warning) if < 8.6.
+Read `android/gradle/wrapper/gradle-wrapper.properties`. Extract version from `distributionUrl`. Fail (Warning) if < 8.11.1.
 
 **React Native library requirements** (record for A4 — do not resolve yet)
 
@@ -174,7 +177,7 @@ If `ios-min-deployment-target` fails → note `react-native ≥ 0.73.0` required
 
 **Xcode version**
 
-Check `.xcode-version` or `ios/.xcode-version`. If exists, extract version — fail (Warning) if < 16.0. If neither exists, record as Warning: "Xcode version file not found — ensure CI uses Xcode 16+."
+Check `.xcode-version` or `ios/.xcode-version`. If exists, extract version — fail (Warning) if < 26.0. If neither exists, record as Warning: "Xcode version file not found — ensure CI uses Xcode 26+."
 
 ---
 
@@ -190,7 +193,7 @@ Android
   ✗  16 KB Page Size Alignment          [ERROR]   android/gradle.properties
   ✗  namespace in app/build.gradle      [ERROR]   missing — required by AGP 8+
   ✓  Target & Compile SDK Version
-  ✗  Android Gradle Plugin Version      [WARN]    android/build.gradle → 8.3.0 < 8.5.1
+  ✗  Android Gradle Plugin Version      [WARN]    android/build.gradle → 8.3.0 < 8.9.1
   ✗  NDK Version                        [WARN]    absent — add ndkVersion "27.0.12077973"
   ✓  Gradle Wrapper Version
   ℹ  New Architecture (advisory)        [INFO]    newArchEnabled=false with RN 0.76 — deprecated
@@ -198,7 +201,7 @@ Android
 iOS
   ✗  Privacy Manifest File              [ERROR]   ios/PrivacyInfo.xcprivacy missing
   ✓  Required Reason APIs Declaration
-  ✗  Minimum iOS Deployment Target      [ERROR]   ios/Podfile → 13.0 < 15.1
+  ✗  Minimum iOS Deployment Target      [WARN]    ios/Podfile → 13.0 < 15.1 (RN minimum)
   ⚠  Xcode Version Requirement         [WARN]    .xcode-version not found
 
 Summary: 6 violations (3 errors, 2 warnings, 1 advisory)   |   Policy: live / fallback (2026-Q4)
@@ -266,12 +269,21 @@ android {
 }
 ```
 
-**For AGP < 8.5.1:** in `android/gradle.properties`, if `android.bundle.enableUncompressedNativeLibs` exists update to `true`; if missing, append:
-```
-android.bundle.enableUncompressedNativeLibs=true
+**For AGP < 8.5.1:** add `useLegacyPackaging true` (Groovy) or `useLegacyPackaging = true` (KTS) inside the `packagingOptions` / `packaging > jniLibs` block in `android/app/build.gradle` — this compresses `.so` files, which the OS decompresses at page-aligned boundaries:
+
+```groovy
+android {
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+}
 ```
 
-Determine which path applies by checking the AGP version found in A2.
+On AGP ≤ 8.0, also set `android.bundle.enableUncompressedNativeLibs=false` in `android/gradle.properties` (prevents the bundle tool from overriding the packaging flag).
+
+Determine which path applies based on the AGP version **the project will end up on after this run** (i.e. after the AGP upgrade in this same A4 pass, if one is applied). Apply the AGP upgrade first, then choose the 16 KB path.
 
 ### 16 KB page size — cmake arg (only if CMake block detected in A2)
 
@@ -295,13 +307,13 @@ For KTS: `ndkVersion = "27.0.12077973"`.
 
 ### Android Gradle Plugin version
 
-In `android/build.gradle` (root), update the AGP version to `8.5.1` (or the fetched minimum). Handle all three syntax forms detected in A2.
+In `android/build.gradle` (root), update the AGP version to `8.9.1` (or the fetched minimum). Handle all three syntax forms detected in A2.
 
 ### Gradle wrapper version
 
 In `android/gradle/wrapper/gradle-wrapper.properties`, update:
 ```
-distributionUrl=https\://services.gradle.org/distributions/gradle-8.6-all.zip
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-all.zip
 ```
 
 ### PrivacyInfo.xcprivacy missing
@@ -316,7 +328,7 @@ Before creating the file, ask the user to confirm each of the following privacy 
 >
 > Apple may reject the app if these declarations do not accurately reflect actual behaviour."
 
-If the user does not know the answer to any item, leave a clearly marked placeholder (e.g. `<!-- TODO: confirm with privacy owner -->`) and add it to the manual actions list in A5.
+If the user does not know the answer to any item, leave a clearly marked placeholder (e.g. `<!-- TODO: confirm with privacy owner -->`) and add it to the manual actions list in A5. Once the user confirms a value, replace its placeholder with the confirmed value before saving — do not leave `TODO` comments in the final file.
 
 Also present each `NSPrivacyAccessedAPITypes` entry found in A2 and ask the user to confirm the correct reason code per API category. The default codes below are valid starting points, but the user must review and confirm them.
 
@@ -385,19 +397,18 @@ After all fixes are applied, re-run the checks from A2 on the edited files (read
 ```
 Fixes Applied
 ─────────────────────────────────────────────────────────
-✓  android/gradle.properties           enableUncompressedNativeLibs=true added
 ✓  android/app/build.gradle            namespace "com.example.app" added
 ✓  android/app/build.gradle            ndkVersion "27.0.12077973" added
-✓  android/app/build.gradle            targetSdk 34 → 35, compileSdk 34 → 35
-✓  android/build.gradle                AGP 8.3.0 → 8.5.1
-✓  android/gradle/wrapper/...          Gradle 8.3 → 8.6
+✓  android/app/build.gradle            targetSdk 35 → 36, compileSdk 35 → 36
+✓  android/app/build.gradle            packaging.jniLibs.useLegacyPackaging = false added
+✓  android/build.gradle                AGP 8.3.0 → 8.9.1
+✓  android/gradle/wrapper/...          Gradle 8.3 → 8.11.1
 ✓  ios/PrivacyInfo.xcprivacy           created
 ✓  ios/Podfile                         platform :ios, '13.0' → '15.1'
 ✓  ios/App.xcodeproj/project.pbxproj  IPHONEOS_DEPLOYMENT_TARGET 13.0 → 15.1
-✓  package.json                        react-native 0.71.13 → 0.74.0
 
 Remaining manual actions:
-  • Add .xcode-version file with content "16.0" to ensure CI uses Xcode 16+
+  • Add .xcode-version file with content "26.0" to ensure CI uses Xcode 26+
   • Add PrivacyInfo.xcprivacy to Xcode project target: Build Phases → Copy Bundle Resources
   • Run `cd ios && pod install` to update CocoaPods lockfile after deployment target change
   • Rebuild and run rn-apk-inspector to verify 16 KB alignment in the compiled binary

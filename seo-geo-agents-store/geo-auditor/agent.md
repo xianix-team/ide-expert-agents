@@ -94,7 +94,7 @@ Check for explicit `Allow` or `Disallow` directives for each known AI crawler. S
 | Anthropic training | `ClaudeBot`, `anthropic-ai` | Training data only |
 
 Flag:
-- Search/grounding crawlers (`OAI-SearchBot`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`) explicitly blocked: **Critical** — the site will not be cited by that engine's grounded answers
+- Search/grounding crawlers (`OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`) explicitly blocked: **Critical** — the site will not be cited by that engine's grounded answers
 - Training crawlers blocked: **Noted** — deliberate choice, not a defect; include in report under "Training crawler access" but do not score against
 - `Disallow: /` for all bots (overly restrictive robots.txt): **Critical**
 - Crawlers not mentioned (default allow): Noted, not a defect

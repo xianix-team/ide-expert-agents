@@ -205,15 +205,15 @@ Print a summary of what was applied:
 Upgrade Changes Applied
 ──────────────────────────────────────────────────────
 ✓  package.json                  react-native 0.73.6 → 0.74.3
-✓  android/build.gradle          AGP 8.3.0 → 8.5.1
-✓  android/gradle/wrapper/...    Gradle 8.3 → 8.6
+✓  android/build.gradle          AGP 8.3.0 → 8.9.1
+✓  android/gradle/wrapper/...    Gradle 8.3 → 8.11.1
 ✓  android/app/build.gradle      targetSdk 33 → 34
 ✓  ios/Podfile                   platform :ios, '13.0' → '13.4'
 ✓  react-native-reanimated       3.3.0 → 3.6.0
 
 Remaining manual actions:
   • Apply <n> manual diff items — open https://react-native-community.github.io/upgrade-helper/?from=<from>&to=<to> and apply the highlighted native file changes
-  • Update Xcode to ≥16.0 (current requirement for target SDK)
+  • Update Xcode to ≥26.0 (current requirement for target SDK)
   • Run `cd ios && pod install` after Podfile changes
   • Run `cd android && ./gradlew clean` before first build
   • Rebuild the app and run rn-apk-inspector to verify 16 KB page-size alignment
