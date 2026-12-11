@@ -338,7 +338,7 @@
       "agents": {
         "skill-inspector": {
           "title": "Skill Inspector",
-          "whenToUse": "Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints. For an application built with agents, use `agentic-ai-reviewer`"
+          "whenToUse": "Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — takes a local copy, a GitHub or other Git repository, or a link to a skill file, explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints, and downloads a remote skill only to a temporary folder. For an application built with agents, use `agentic-ai-reviewer`"
         },
         "skill-localizer": {
           "title": "Skill Localizer",
