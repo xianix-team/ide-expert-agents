@@ -1,6 +1,6 @@
 # Skill Engineering Agents Store
 
-Agents that work on AI skills and agents themselves, starting with inspection: what a skill does, what it can reach, and whether it is healthy enough to use.
+Agents that work on AI skills and agents themselves: inspecting what a skill does, what it can reach, and whether it is healthy enough to use, and localizing a skill to fit the project it is used in.
 
 All agents in this store are served via the repository's MCP server. See [mcp-server/README.md](../mcp-server/README.md) for setup instructions.
 
@@ -12,6 +12,7 @@ All agents in this store are served via the repository's MCP server. See [mcp-se
 | Agent | Prompt name | Autonomy | Human judgement | When to use |
 |---|---|---|---|---|
 | **Skill Inspector** | `skill-inspector` | High | Medium | Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes. Read-only; never runs the skill or contacts its endpoints. For an application built with agents, use `agentic-ai-reviewer` |
+| **Skill Localizer** | `skill-localizer` | Medium | Medium | After installing a generic skill or agent in a project, or when someone asks to customize one for their project — analyses the project's code, documents, and configuration, asks only what it can't find, then edits the skill to use the project's own paths, commands, stack, terms, and conventions. Adds `-localized` to the skill's name, stamps it with the date, time, and person who localized it, and lists any manual cleanup. Edits only the skill and references to its name, after approval, and never weakens its safeguards. To check whether a skill is safe to use, run `skill-inspector` first |
 <!-- generated:agents:end -->
 
 ---
