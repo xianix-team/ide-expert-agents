@@ -214,7 +214,7 @@ _Added by people, not by `skill-inspector`. These notes don't change the verdict
 | _None yet._ | | | |
 
 ### Testimonials
-| Date | Name and role | Version used | Used for | Experience |
+| Date | Who (role; name optional) | Version used | Used for | Experience |
 |---|---|---|---|---|
 | _None yet._ | | | | |
 

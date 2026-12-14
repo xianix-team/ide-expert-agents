@@ -51,5 +51,8 @@ For both:
 - **Give the version** you checked or used. A note about an older version can mislead readers of a newer report.
 - **Write about your own experience.** Don't call a skill "safe", "verified", or "approved".
 - **Name yourself only if you want to.** A role, such as "Developer", is enough. Don't name clients, and don't include personal or confidential details.
+- **Leave out details that would help an attacker** exploit an unfixed issue. Say that you found one, and consider telling the maintainers privately.
 - **Notes don't change the verdict.** If a finding is wrong, add an inspection note with the evidence and ask a maintainer to inspect the skill again.
 - **Replace the `_None yet._` row** with your first entry, and add new rows at the bottom.
+- **Maintainers review each entry**, and may decline promotional, unverifiable, or off-topic ones.
+- **To remove your entry,** open a pull request or ask a maintainer. It will be taken out.
