@@ -1,6 +1,6 @@
 # Skill Inspection — conversational-agent-integrator
 
-_Inspected 2026-12-10 by `skill-inspector`. Target: `feature-agents-store/conversational-agent-integrator/`, version not stated (last changed in commit `292facf`). Static review: nothing was run or contacted._
+_Inspected 2026-12-10 by `skill-inspector`. Source: **ide-expert-agents** (read from this repository's `feature-agents-store/`). Target: `feature-agents-store/conversational-agent-integrator/`, version not stated (last changed in commit `292facf`). Static review: nothing was run or contacted._
 
 ## Verdict: Usable with care
 

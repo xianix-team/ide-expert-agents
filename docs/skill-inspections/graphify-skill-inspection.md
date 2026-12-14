@@ -1,6 +1,6 @@
 # Skill Inspection — graphify
 
-_Inspected 2026-12-11 by `skill-inspector`. Target: https://github.com/Graphify-Labs/graphify, `skills/graphify/` (the Claude Code skill and its plugin), version 0.9.129. Fetched 2026-12-11, commit `10e7522ede1b4ddd1421bdc6c710988dfe9bc35a` (2026-12-09). Static review: nothing was run, and none of the skill's endpoints were contacted._
+_Inspected 2026-12-11 by `skill-inspector`. Source: **Third party** (fetched from `github.com/Graphify-Labs/graphify`). Target: https://github.com/Graphify-Labs/graphify, `skills/graphify/` (the Claude Code skill and its plugin), version 0.9.129. Fetched 2026-12-11, commit `10e7522ede1b4ddd1421bdc6c710988dfe9bc35a` (2026-12-09). Static review: nothing was run, and none of the skill's endpoints were contacted._
 
 > **Shortened for publication.** Technical details of some security findings are left out until the maintainers have had a chance to fix them.
 
