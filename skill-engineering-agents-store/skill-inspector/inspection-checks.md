@@ -25,6 +25,8 @@ Reference for `skill-inspector` S3 and S4. The search signals are starting point
 | SEC-08 | **No persistence or security weakening.** It doesn't alter assistant settings, permissions, memory, other skills, or security controls without clear consent | Writes to `.claude/`, `CLAUDE.md`, `AGENTS.md`, `.cursor/`, `.mcp.json`; disabled TLS checks; `chmod 777`, `sudo` |
 | SEC-09 | **File access stays in scope.** Paths are limited to the agreed folder, with no traversal or broad home-folder access | `../`, `~/`, absolute paths, symlinks, archive extraction |
 
+**Always-loaded text (SEC-01):** the host loads a skill's `description`, and often its other frontmatter, in every session, whether the skill is used or not. Read them for instructions too.
+
 **Hidden characters (SEC-01):** they may not show when a file is read, so search every text file with this Grep pattern, listing file names first:
 
 ```
