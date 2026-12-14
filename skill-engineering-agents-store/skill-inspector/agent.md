@@ -85,7 +85,7 @@ If the target points at a likely credential file such as `.env`, record that it 
    | **Third party** | From anywhere else, including forks and copies of ide-expert-agents under another owner |
    | **Unknown** | The origin can't be confirmed, such as an installed copy with no source. If it says it comes from ide-expert-agents, or has a `skill-localizer` stamp, say so, but don't treat that as proof |
 
-   For a fetched target, the link you fetched is the basis. For a local checkout, ask skill-fetcher for a source check (see Remote Sources): it returns the `origin` remote and any local changes to the skill's folder. Record the basis for the classification.
+   For a fetched target, the link you fetched is the basis. For a local target, look for a `.git` folder in its folder or above it. If there is none, it isn't in a Git checkout: classify it as **Unknown** and say so. Otherwise, ask skill-fetcher for a source check (see Remote Sources): it returns the `origin` remote and any local changes to the skill's folder. Record the basis for the classification.
 
 ---
 

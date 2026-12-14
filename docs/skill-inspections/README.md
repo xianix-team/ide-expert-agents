@@ -35,6 +35,6 @@ The source says where a skill comes from, not whether it's safe. Check the verdi
 ## Adding a report
 
 1. Run `skill-inspector`, and save its report here.
-2. If it has unfixed Critical or High findings in someone else's skill, tell the maintainers privately first. Leave out details that would help an attacker.
+2. If it has unfixed Critical or High findings in someone else's skill, leave out details that would help an attacker. Consider telling the maintainers privately.
 3. Remove personal details, client names, and local paths.
 4. Add a row to the table above, with the source from the report.

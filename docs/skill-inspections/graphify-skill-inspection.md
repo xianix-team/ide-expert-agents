@@ -2,7 +2,7 @@
 
 _Inspected 2026-12-11 by `skill-inspector`. Source: **Third party** (fetched from `github.com/Graphify-Labs/graphify`). Target: https://github.com/Graphify-Labs/graphify, `skills/graphify/` (the Claude Code skill and its plugin), version 0.9.129. Fetched 2026-12-11, commit `10e7522ede1b4ddd1421bdc6c710988dfe9bc35a` (2026-12-09). Static review: nothing was run, and none of the skill's endpoints were contacted._
 
-> **Shortened for publication.** Technical details of some security findings are left out until the maintainers have had a chance to fix them.
+> **Shortened for publication.** Technical details of some security findings are left out.
 
 ## Verdict: Fix before use
 
@@ -76,7 +76,7 @@ No usage tracking was found in the files read.
 ### 1. [High] Opening an untrusted repository could lead to commands being run — SEC-02, SEC-03
 - **What happens:** In some situations, content in the repository it's looking at could lead to commands being run. Details are withheld.
 - **Why it matters:** A malicious repository could run code as you.
-- **Fix:** Details are withheld until the maintainers have been told. **Until then:** use the skill only on repositories you trust.
+- **Fix:** Details are withheld. **Until then:** use the skill only on repositories you trust.
 
 ### 2. [High] Untrusted documents aren't handled safely enough — SEC-02
 - **What happens:** The skill's protection against instructions hidden in documents is weaker than its security policy suggests. Details are withheld.
