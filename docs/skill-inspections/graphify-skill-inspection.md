@@ -164,6 +164,19 @@ No usage tracking was found in the files read.
 
 One zero-width character was found, in `graphify/llm.py:669`. It's harmless: the code uses it to disarm suspicious text.
 
+## Human notes and testimonials
+_Added by people, not by `skill-inspector`. These notes don't change the verdict. To add one, see [Human notes and testimonials](README.md#human-notes-and-testimonials)._
+
+### Inspection notes
+| Date | Reviewer | Version | Note |
+|---|---|---|---|
+| _None yet._ | | | |
+
+### Testimonials
+| Date | Name and role | Version used | Used for | Experience |
+|---|---|---|---|---|
+| _None yet._ | | | | |
+
 ## Appendix — All checks
 
 | Check | Result | Evidence or reason |

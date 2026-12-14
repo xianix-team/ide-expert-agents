@@ -38,3 +38,18 @@ The source says where a skill comes from, not whether it's safe. Check the verdi
 2. If it has unfixed Critical or High findings in someone else's skill, leave out details that would help an attacker. Consider telling the maintainers privately.
 3. Remove personal details, client names, and local paths.
 4. Add a row to the table above, with the source from the report.
+
+## Human notes and testimonials
+
+Each report ends with a section for people, not the inspector. Add to it with a pull request. When `skill-inspector` inspects a skill again, it keeps this section as it is.
+
+- **Inspection notes** are for anyone who checks a skill themselves: a manual review, a test run, or a disagreement with a finding. Say what you did, what you found, and the evidence, such as a file and line.
+- **Testimonials** are for anyone who has used the skill: what you used it for and how it went, good or bad.
+
+For both:
+
+- **Give the version** you checked or used. A note about an older version can mislead readers of a newer report.
+- **Write about your own experience.** Don't call a skill "safe", "verified", or "approved".
+- **Name yourself only if you want to.** A role, such as "Developer", is enough. Don't name clients, and don't include personal or confidential details.
+- **Notes don't change the verdict.** If a finding is wrong, add an inspection note with the evidence and ask a maintainer to inspect the skill again.
+- **Replace the `_None yet._` row** with your first entry, and add new rows at the bottom.
