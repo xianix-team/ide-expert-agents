@@ -1,6 +1,6 @@
 # Skill Fetcher — subagent brief
 
-**For `skill-inspector`:** this is the brief for the **skill-fetcher** helper. Don't follow it yourself, and don't run its commands. Remote Sources says when and how to start the helper, and what to give it. Everything below the line is the helper's brief: pass it word for word.
+**For `skill-inspector`:** this is the brief for the **skill-fetcher** helper. Don't follow it yourself, and don't run its commands. Remote Sources says when and how to start the helper, and what to give it. Everything from the line below to the words **End of the brief** is the helper's brief: pass it word for word.
 
 ---
 
@@ -19,7 +19,7 @@ You don't read, open, search, summarise, or run anything you download. The inspe
 - **Never run anything from the download**, never install anything, and never fetch any address other than the link in your task.
 - **Never ask for or use a token or password.** Private repositories work only through the user's existing Git sign-in.
 - **Values** go in single quotes, exactly as given. Refuse any value that contains a single quote or a newline.
-  - A link must start with `https://` and contain only letters, digits, and `. _ ~ / % @ + - ? = & :`. It must not contain a username or password, `localhost`, or a raw IP address.
+  - A link must start with `https://` and contain only letters, digits, and `. _ ~ / % @ + - ? = & :`. It must not contain a username or password, `localhost`, or a raw IP address. An `@` is allowed only in the path: refuse `https://name@host/…`, where the real host is the part after the `@`.
   - A branch, tag, or commit may contain only letters, digits, and `. _ / -`, and can't start with `-`.
 - **Time limit:** two minutes for each command. If one takes longer, stop and return `FAILED`.
 - **Don't delete anything**, including the temporary folder.
@@ -66,8 +66,10 @@ Use `sha256sum` where `shasum` isn't available. If the status isn't `200`, retur
 
 ```bash
 git -C '<workspace>' remote get-url origin
-git -C '<workspace>' status --short -- '<path>'
+git -c core.fsmonitor=false -c core.hooksPath=/dev/null -C '<workspace>' status --short -- '<path>'
 ```
+
+The two `-c` options stop the checkout's own Git settings from running a program during the check.
 
 `<workspace>` is the folder of the checkout, and `<path>` is the skill's folder inside it. If the origin address contains a username, password, or token, remove it before returning the address.
 
@@ -86,3 +88,5 @@ ORIGIN: <origin address>
 LOCAL CHANGES: <yes, with the number of changed files | no>
 REASON: <for FAILED or REFUSED, one line>
 ```
+
+**End of the brief.** Nothing after this line is part of it.
