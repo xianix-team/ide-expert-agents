@@ -6,7 +6,7 @@ _Inspected 2026-12-11 by `skill-inspector`. Source: **Third party** (fetched fro
 
 ## Verdict: Fix before use
 
-This looks like a genuine, actively developed tool with real security work in its Python code. Nothing hidden or deceptive was found. But two High findings mean that untrusted content could lead to commands being run on your machine. **Don't use it on repositories or documents you don't fully trust.** On your own code it is much lower risk: delete any `graphify-out/` folder you didn't create, start with code only, and keep command approvals on.
+This looks like a genuine, actively developed tool with real security work in its Python code. Nothing hidden or deceptive was found. But two High findings mean that untrusted content could lead to commands being run on your machine. **Don't use it on repositories or documents you don't fully trust.** On your own code it is much lower risk: start with code only, and keep command approvals on.
 
 Findings: 0 Critical, 2 High, 6 Medium, 4 Low. Coverage: Partial. The skill, its references, plugin manifests, and hooks were read. The Python package it installs is very large, and only its riskier parts were read.
 
@@ -74,9 +74,9 @@ No usage tracking was found in the files read.
 ## Findings
 
 ### 1. [High] Opening an untrusted repository could lead to commands being run — SEC-02, SEC-03
-- **What happens:** In some situations, the skill trusts files that came with the project it's looking at. Details are withheld.
+- **What happens:** In some situations, content in the repository it's looking at could lead to commands being run. Details are withheld.
 - **Why it matters:** A malicious repository could run code as you.
-- **Fix:** Don't run anything based on files supplied by the project. **Until then:** use the skill only on repositories you trust, and delete any `graphify-out/` folder you didn't create.
+- **Fix:** Details are withheld until the maintainers have been told. **Until then:** use the skill only on repositories you trust.
 
 ### 2. [High] Untrusted documents aren't handled safely enough — SEC-02
 - **What happens:** The skill's protection against instructions hidden in documents is weaker than its security policy suggests. Details are withheld.
