@@ -167,6 +167,19 @@ It adds an AI assistant to an existing application, or upgrades one that's alrea
 - **Tool limits.** Over MCP, the host assistant may treat the skill's tool list as advisory.
 - **Usage reporting.** The library's MCP server can report that a skill was used if a team turns that on. It's outside this skill, so it wasn't inspected.
 
+## Human notes and testimonials
+_Added by people, not by `skill-inspector`. These notes don't change the verdict. To add one, see [Human notes and testimonials](README.md#human-notes-and-testimonials)._
+
+### Inspection notes
+| Date | Reviewer | Version | Note |
+|---|---|---|---|
+| _None yet._ | | | |
+
+### Testimonials
+| Date | Who (role; name optional) | Version used | Used for | Experience |
+|---|---|---|---|---|
+| _None yet._ | | | | |
+
 ## Appendix — All checks
 
 | Check | Result | Evidence or reason |
