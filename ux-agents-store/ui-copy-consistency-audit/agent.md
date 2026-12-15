@@ -72,7 +72,7 @@ To keep large codebases cheap: build the set of referenced keys with one reposit
 
 Granularity: findings in the same category that break the same rule and take the same fix (e.g. every button in title case → sentence case) share one ref, listing every location with its observed text; one finding per concept for terminology and duplicate, listing every location. A grouped finding takes the highest severity among its locations.
 
-Severity: **high** — the user sees a raw key, a wrong string, or a broken message (`missing-key`); **medium** — visible inconsistency in casing, terminology, or hardcoded text; **low** — punctuation, duplicates, `possibly unused` keys, and anything flagged as uncertain.
+Severity: **high** — the user sees a raw key, a wrong string, or a broken message (`missing-key`); **medium** — visible inconsistency in casing, terminology, or hardcoded text, and `locale-drift`; **low** — punctuation, duplicates, `unused-key` (confirmed or `possibly unused`), and anything flagged as uncertain.
 
 Every finding carries a `suggested_resolution` that uses the project's own existing text and keys. For `hardcoded` and `missing-key` findings with no suitable existing key, it may propose a new base-locale key and its value, following the project's key-naming convention. Never invent a glossary term, and never propose a key rename — renaming breaks every other locale.
 
@@ -131,7 +131,7 @@ In detect mode, stop here and go to S6.
 
 ## S5 — Fix (mode = fix, accepted findings only)
 
-Only findings with `status: accepted` are eligible, except `duplicate` findings, which are report-only. In fix-from-report mode, first write any `stale` statuses from S1 to the report. If no eligible findings remain, stop and say so.
+Only findings with `status: accepted` are eligible, except `duplicate`, `unused-key` and `locale-drift` findings, which are report-only. In fix-from-report mode, first write any `stale` statuses from S1 to the report. If no eligible findings remain, stop and say so.
 
 1. **Plan.** For each accepted finding, read its location and work out the exact edit. Allowed edits:
    - change a value in the **base** locale file;
@@ -143,16 +143,19 @@ Only findings with `status: accepted` are eligible, except `duplicate` findings,
    If S1 recorded a location as `text-as-key`, changing its text renames the key and every other locale loses its translation. Don't plan that edit: leave the finding `accepted` with the note `text is the key — needs a coordinated change with translators`.
 
    For each base-locale value that will change, grep every use of its key repository-wide with the S1 reference patterns. If a use falls outside the agreed scope, a dynamic-key pattern from S1 could produce the key, or the uses need different text under the agreed rule (e.g. a heading and a button under title case for headings only), don't plan the edit: leave the finding `accepted` with a note naming the conflicting uses.
+
+   For each text change, grep tests and snapshots for the old text (e.g. `getByText('Save Changes')`) and list the matches in the preview — they will need updating.
 2. **Checkpoint — show a per-finding diff preview, with every use of each changed key, and STOP:**
    ```
    CF-004 [casing] locales/en.json → settings.saveButton
      - "Save Changes"
      + "Save changes"
      used in: src/settings/settings.html:42 (button), src/profile/edit.html:18 (button)
+     tests: src/settings/settings.spec.ts:57
    ```
    Ask: **Apply these fixes? (apply all / apply a subset by ref / cancel)**. Do not write until approved.
 3. **Apply** only the approved edits, only to the files named in those findings.
-4. **Verify.** Re-read each edited location and, for new or changed keys, grep that the reference resolves.
+4. **Verify.** Re-read each edited location and, for new or changed keys, grep that the reference resolves. Then ask the user to run the build and tests — this agent can't run them.
 5. **Record.** Update each fixed finding in the report to `fixed`, with a one-line note of the change (add `needs accessor regeneration` where it applies). List every changed base-locale value under Open Questions as "other locales may need re-translation". Mark a grouped finding `fixed` only when every location is fixed; otherwise keep it `accepted` and note which locations remain and why.
 
 A fix that needs more than a text or key change (a new component, a layout change, a product decision on terminology) stays `accepted` with a note explaining why it wasn't applied.
