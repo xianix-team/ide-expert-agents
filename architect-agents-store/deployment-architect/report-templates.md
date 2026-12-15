@@ -35,7 +35,7 @@ graph TD
 [VNets/VPCs, subnets, peering, private endpoints, public exposure points.]
 
 ## Identity and access
-[Workload identities and their roles; human access model; deploy identities per environment.]
+[Workload identities and their roles; human access model, by role and count, not by name; deploy identities per environment.]
 
 ## Delivery flow
 
