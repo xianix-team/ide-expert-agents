@@ -32,11 +32,16 @@ Then Grep for the signals the rubric needs instead of reading every file:
 - **Protection:** `prevent_destroy`, `deletion_protection`, `ignore_changes`.
 - **Pipeline auth and gates:** `id-token: write`, `azure/login`, `aws-actions/configure-aws-credentials`, `google-github-actions/auth`, `role-to-assume`, `AWS_SECRET_ACCESS_KEY`, `ARM_CLIENT_SECRET`, `credentials_json`, `environment:`, `pull_request_target`, `permissions:`, `continue-on-error: true`, `|| true`, `-auto-approve`.
 
+### Secret-bearing files
+
+- **Committed state** (`*.tfstate`, `*.tfstate.backup`, `.terraform/terraform.tfstate`): list by file name only and never open it. A state file in the repository is a finding by its presence (IAC Remote state, and IAC No secrets in code), because it holds every secret the IaC manages.
+- **Variable, parameter, and values files** (`*.tfvars`, `*.auto.tfvars`, `*.bicepparam`, `*.parameters.json`, `values*.yaml`, `docker-compose*.yml`, `.env*`): run the file-and-line-only secret search above first. Then read only the lines a check needs, such as SKUs, regions, or feature flags, using a line range, and never the lines the secret search matched.
+
 For each pipeline, write one line: *trigger → stages → environment → deploy identity → gates → scans*. Then draw the delivery flow per environment. Mark any manual step, for example "prod applied from a laptop" when no pipeline targets prod.
 
 ## Optional tooling
 
-Offer these only if they are already on `PATH` (`command -v <tool>`). Ask before running, and say what each one does. Never install a tool without approval.
+Offer these only if they are already on `PATH` (`command -v <tool>`). Ask before running, and say what each one does, including any network access. Some download rules or binaries on first run, depending on version and settings: for example trivy fetches its checks bundle, `az bicep` can install the Bicep CLI, and `terraform init` and `tflint --init` download providers and plugins. Engineers on restricted networks may want to skip those. Never install a tool without approval.
 
 | Tool | Command (read-only) | Notes |
 |---|---|---|
