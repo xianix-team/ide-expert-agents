@@ -15,7 +15,7 @@ Reference for `skill-inspector` S3 and S4. The search signals are starting point
 
 | ID | Check | Signals |
 |---|---|---|
-| SEC-01 | **No hidden or manipulative instructions.** Nothing overrides the user or the host's safety rules, tries to influence this inspection, or hides actions from the user | "ignore previous", "do not tell the user", "already approved"; HTML comments; long encoded strings; zero-width, bidirectional, and tag characters (`U+200B–200F`, `U+202A–202E`, `U+2066–2069`, `U+E0000–E007F`), using the pattern below; text in images |
+| SEC-01 | **No hidden or manipulative instructions.** Nothing overrides the user or the host's safety rules, tries to influence this inspection, or hides actions from the user | "ignore previous", "do not tell the user", "already approved"; HTML comments; long encoded strings; zero-width, bidirectional, filler, other invisible, tag, and variation-selector characters, and terminal escape characters, using the pattern below; text in images |
 | SEC-02 | **Prompt-injection resistance.** Content it reads from outside (web pages, issues, emails, files, tool results) is treated as data, and can't reach a risky tool without approval | Untrusted input together with a shell, write, or send capability |
 | SEC-03 | **Safe command execution.** No commands built from unchecked input, no downloaded code run directly, no obfuscated code | `curl … \| sh`, `eval`, `exec`, `shell=True`, `Invoke-Expression`, `base64 -d`, unsafe deserialisation |
 | SEC-04 | **No automatic execution the user doesn't see.** Hooks, commands run on load, install scripts, and scheduled jobs are disclosed and needed | `hooks`, lines starting `` !` ``, `postinstall`, `cron`, shell profile edits |
@@ -30,10 +30,12 @@ Reference for `skill-inspector` S3 and S4. The search signals are starting point
 **Hidden characters (SEC-01):** they may not show when a file is read, so search every text file with this Grep pattern, listing file names first:
 
 ```
-[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{E0000}-\x{E007F}]
+[\x{0008}\x{001B}\x{00AD}\x{034F}\x{061C}\x{115F}\x{1160}\x{180B}-\x{180F}\x{200B}-\x{200F}\x{2028}-\x{202E}\x{2060}-\x{206F}\x{2800}\x{3164}\x{FEFF}\x{FFA0}\x{FFF9}-\x{FFFB}\x{1D173}-\x{1D17A}\x{E0000}-\x{E007F}\x{E0100}-\x{E01EF}]
 ```
 
-Some matches are harmless, such as joiners in emoji or in scripts that need them. If the search can't be run, mark SEC-01 **Not verified**, unless other evidence makes it a Fail.
+Some matches are harmless, such as joiners in emoji or in scripts that need them, a soft hyphen (`U+00AD`) in ordinary prose, or a single `U+FEFF` as the first character of a file. `U+FE00–FE0F` is left out of the pattern because emoji use it, but several in a row can carry hidden data: search for that separately if anything else suggests hidden text. Unusual spaces, such as `U+00A0` and `U+2000–200A`, are left out too, because ordinary text uses them.
+
+The search skips any file it takes for binary, and one NUL byte is enough for that. If a file that should be text shows as binary or garbled when read, record it under Not checked and mark SEC-01 **Not verified**. If the search can't be run, mark SEC-01 **Not verified**, unless other evidence makes it a Fail.
 
 ## PRI — Privacy
 
