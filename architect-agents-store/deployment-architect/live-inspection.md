@@ -1,6 +1,10 @@
 # Live Inspection
 
-Used in S3 (authentication) and S4 (discovery). Every command here is read-only. Prefer targeted queries scoped to the agreed resource group, tags, or project over account-wide listing. Add `--output json` / `--format=json` and narrow with `--query` / `--format` to keep output small.
+Used in S3 (authentication) and S4 (discovery). Every command here is read-only. Prefer targeted queries scoped to the agreed resource group, tags, VPC, or project over account-wide listing. Add `--output json` / `--format=json` and narrow with `--query` / `--format` to keep output small.
+
+Some APIs can't filter by resource group or tag (marked `# account- or region-wide` below). Narrow them with `--query` on the names or IDs from your inventory where you can. Use only the resources in scope, and leave everything else out of the findings and the reports.
+
+Change history, role assignments, and IAM listings return people's names and emails. Use them to tell human from pipeline identities, but follow principle 8: no personal names, user names, or emails in the reports.
 
 ## Secret-safe queries
 
@@ -23,6 +27,19 @@ Check first. If the check fails, give the engineer the login command to run them
 | GitHub | `gh auth status` | `gh auth login` |
 | Azure DevOps | `az devops configure --list` | `az devops login`; needs the `azure-devops` extension. Ask before `az extension add` |
 | GitLab | `glab auth status` | `glab auth login` |
+
+### Can the identity write?
+
+Run after the login check, for the identity it returned (S3). Roles held through a group or a permission set count too.
+
+| Cloud | Query | Write-capable if it includes |
+|---|---|---|
+| Azure | `az role assignment list --assignee <USER_OR_SP> --all --include-groups --query "[].{role:roleDefinitionName, scope:scope}" --output json` | Owner, Contributor, User Access Administrator, or any `* Contributor` role on the subscription or the in-scope resource groups |
+| AWS | Read the caller ARN from `get-caller-identity`. An SSO role (`AWSReservedSSO_<PermissionSet>_…`) names its permission set. For any other role: `aws iam list-attached-role-policies --role-name <ROLE> --output json` and `aws iam list-role-policies --role-name <ROLE> --output json` | `AdministratorAccess`, `PowerUserAccess`, or any policy or permission set that isn't read-only. Inline policies are listed by name only: unless their names make it clear, treat them as "can't tell" |
+| GCP | `gcloud projects get-iam-policy <PROJECT_ID> --flatten="bindings[].members" --filter="bindings.members:<ACCOUNT>" --format="value(bindings.role)"` | `roles/owner`, `roles/editor`, or any admin or writer role. Roles inherited from the folder or organisation, or held through a group, don't show here, so treat a short list as "can't tell" |
+| Kubernetes | `kubectl auth can-i --list` (above) | `*` verbs, or `create`, `update`, `patch`, or `delete` on workloads |
+
+If a query is denied or the result is unclear, the answer is "can't tell".
 
 ---
 
@@ -72,9 +89,9 @@ az monitor action-group list --resource-group <RG> --query "[].{name:name, enabl
 
 # Posture and recommendations
 az advisor recommendation list --query "[?contains(resourceMetadata.resourceId, '<RG>')]" --output json
-az security assessment list --query "[?status.code=='Unhealthy'].{name:displayName, resource:resourceDetails.Id, severity:metadata.severity}" --output json
+az security assessment list --query "[?status.code=='Unhealthy' && contains(resourceDetails.Id, '<RG>')].{name:displayName, resource:resourceDetails.Id, severity:metadata.severity}" --output json
 az policy state summarize --resource-group <RG> --output json
-az consumption budget list --output json
+az consumption budget list --output json   # account- or region-wide
 ```
 
 **Change history:** `az deployment group list --resource-group <RG> --query "[].{name:name, time:properties.timestamp, state:properties.provisioningState}"` shows template deployments. `az monitor activity-log list --resource-group <RG> --offset 30d --query "[?contains(operationName.value, 'write') || contains(operationName.value, 'delete')].{time:eventTimestamp, op:operationName.value, caller:caller, resource:resourceId}"` shows who changed what. Any caller other than the pipeline identity is an out-of-band change.
@@ -95,21 +112,21 @@ aws ecs list-clusters --output json
 aws ecs describe-services --cluster <CLUSTER> --services <SERVICES> --query "services[].{name:serviceName, desired:desiredCount, launch:launchType, deploymentCircuitBreaker:deploymentConfiguration.deploymentCircuitBreaker}" --output json
 aws ecs describe-task-definition --task-definition <TD> --query "taskDefinition.containerDefinitions[].{name:name, image:image, envNames:environment[].name, secrets:secrets[].name, readonlyRoot:readonlyRootFilesystem, logs:logConfiguration.logDriver}" --output json   # names only
 aws eks describe-cluster --name <CLUSTER> --query "cluster.{version:version, publicEndpoint:resourcesVpcConfig.endpointPublicAccess, publicCidrs:resourcesVpcConfig.publicAccessCidrs, logging:logging.clusterLogging}" --output json
-aws lambda list-functions --query "Functions[].{name:FunctionName, runtime:Runtime, memory:MemorySize, timeout:Timeout, envNames:Environment.Variables && keys(Environment.Variables), dlq:DeadLetterConfig.TargetArn, tracing:TracingConfig.Mode}" --output json   # names only
+aws lambda list-functions --query "Functions[].{name:FunctionName, runtime:Runtime, memory:MemorySize, timeout:Timeout, envNames:Environment.Variables && keys(Environment.Variables), dlq:DeadLetterConfig.TargetArn, tracing:TracingConfig.Mode}" --output json   # names only; account- or region-wide
 
 # Networking
 aws ec2 describe-vpcs --output json
 aws ec2 describe-subnets --filters Name=vpc-id,Values=<VPC_ID> --query "Subnets[].{id:SubnetId, az:AvailabilityZone, publicIp:MapPublicIpOnLaunch}" --output json
-aws ec2 describe-security-groups --query "SecurityGroups[].{id:GroupId, name:GroupName, inbound:IpPermissions[].{from:FromPort, to:ToPort, cidrs:IpRanges[].CidrIp, v6:Ipv6Ranges[].CidrIpv6}}" --output json
-aws elbv2 describe-load-balancers --output json                    # ALB / NLB
+aws ec2 describe-security-groups --filters Name=vpc-id,Values=<VPC_ID> --query "SecurityGroups[].{id:GroupId, name:GroupName, inbound:IpPermissions[].{from:FromPort, to:ToPort, cidrs:IpRanges[].CidrIp, v6:Ipv6Ranges[].CidrIpv6}}" --output json
+aws elbv2 describe-load-balancers --output json                    # ALB / NLB; account- or region-wide
 aws elb describe-load-balancers --output json                      # classic ELB
-aws elbv2 describe-target-groups --query "TargetGroups[].{name:TargetGroupName, healthPath:HealthCheckPath}" --output json
+aws elbv2 describe-target-groups --query "TargetGroups[].{name:TargetGroupName, healthPath:HealthCheckPath}" --output json   # account- or region-wide
 aws wafv2 list-web-acls --scope REGIONAL --output json
 aws shield get-subscription-state --output json
 
 # Data
-aws rds describe-db-instances --query "DBInstances[].{id:DBInstanceIdentifier, class:DBInstanceClass, multiAZ:MultiAZ, encrypted:StorageEncrypted, public:PubliclyAccessible, backupDays:BackupRetentionPeriod, deletionProtection:DeletionProtection, iamAuth:IAMDatabaseAuthenticationEnabled}" --output json
-aws rds describe-db-clusters --query "DBClusters[].{id:DBClusterIdentifier, multiAZ:MultiAZ, encrypted:StorageEncrypted, backupDays:BackupRetentionPeriod, deletionProtection:DeletionProtection}" --output json
+aws rds describe-db-instances --query "DBInstances[].{id:DBInstanceIdentifier, class:DBInstanceClass, multiAZ:MultiAZ, encrypted:StorageEncrypted, public:PubliclyAccessible, backupDays:BackupRetentionPeriod, deletionProtection:DeletionProtection, iamAuth:IAMDatabaseAuthenticationEnabled}" --output json   # account- or region-wide
+aws rds describe-db-clusters --query "DBClusters[].{id:DBClusterIdentifier, multiAZ:MultiAZ, encrypted:StorageEncrypted, backupDays:BackupRetentionPeriod, deletionProtection:DeletionProtection}" --output json   # account- or region-wide
 aws dynamodb describe-continuous-backups --table-name <TABLE> --output json
 aws elasticache describe-replication-groups --query "ReplicationGroups[].{id:ReplicationGroupId, multiAZ:MultiAZ, failover:AutomaticFailover, transit:TransitEncryptionEnabled, rest:AtRestEncryptionEnabled}" --output json
 aws s3control get-public-access-block --account-id <ACCOUNT_ID> --output json
@@ -119,22 +136,22 @@ aws s3api get-bucket-versioning --bucket <BUCKET> --output json
 aws sqs get-queue-attributes --queue-url <URL> --attribute-names RedrivePolicy --output json
 
 # Secrets and identity
-aws secretsmanager list-secrets --query "SecretList[].{name:Name, rotation:RotationEnabled, lastRotated:LastRotatedDate}" --output json
+aws secretsmanager list-secrets --query "SecretList[].{name:Name, rotation:RotationEnabled, lastRotated:LastRotatedDate}" --output json   # account- or region-wide
 aws iam get-account-summary --output json
-aws iam list-roles --query "Roles[].{name:RoleName, trust:AssumeRolePolicyDocument}" --output json
+aws iam list-roles --query "Roles[].{name:RoleName, trust:AssumeRolePolicyDocument}" --output json   # account- or region-wide
 aws iam list-attached-role-policies --role-name <ROLE> --output json
 aws iam list-open-id-connect-providers --output json                    # CI OIDC federation present?
-aws iam list-users --query "Users[].UserName" --output json
+aws iam list-users --query "Users[].UserName" --output json   # account- or region-wide
 aws iam list-access-keys --user-name <USER> --output json               # key age, not the secret
 
 # Monitoring
-aws cloudwatch describe-alarms --query "MetricAlarms[].{name:AlarmName, metric:MetricName, actions:AlarmActions}" --output json
-aws logs describe-log-groups --query "logGroups[].{name:logGroupName, retentionDays:retentionInDays}" --output json
+aws cloudwatch describe-alarms --query "MetricAlarms[].{name:AlarmName, metric:MetricName, actions:AlarmActions}" --output json   # account- or region-wide
+aws logs describe-log-groups --query "logGroups[].{name:logGroupName, retentionDays:retentionInDays}" --output json   # account- or region-wide
 aws cloudtrail describe-trails --output json
 aws xray get-groups --output json
 
 # Posture and recommendations
-aws securityhub get-findings --filters '{"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}],"SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"},{"Value":"HIGH","Comparison":"EQUALS"}]}' --max-items 100 --output json
+aws securityhub get-findings --filters '{"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}],"SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"},{"Value":"HIGH","Comparison":"EQUALS"}]}' --max-items 100 --output json   # account- or region-wide
 aws configservice describe-compliance-by-config-rule --compliance-types NON_COMPLIANT --output json
 aws compute-optimizer get-ec2-instance-recommendations --output json
 aws support describe-trusted-advisor-checks --language en --region us-east-1 --output json   # needs Business or Enterprise support
