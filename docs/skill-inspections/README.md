@@ -8,6 +8,7 @@ When you share these, call them **inspected skills**, with their verdict and ver
 
 | Skill | Source | Verdict | Version inspected | Date | Report |
 |---|---|---|---|---|---|
+| [deployment-architect](../../architect-agents-store/deployment-architect/agent.md) | ide-expert-agents | **Healthy** | Commit `0e8d37c` | 2026-12-15 | [Report](deployment-architect-skill-inspection.md) |
 | [aca-sandboxes](https://github.com/microsoft/azure-container-apps/blob/fd3ffe3bfbcd748820562f09e82dd8e22df28b17/plugin/skills/aca-sandboxes/SKILL.md) | Third party | **Usable with care** | 0.0.5-beta, commit `fd3ffe3` | 2026-12-14 | [Report](aca-sandboxes-skill-inspection.md) |
 | [frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) | Third party | **Usable with care** | Commit `c82f95b` | 2026-12-14 | [Report](frontend-design-skill-inspection.md) |
 | [mcp-security-audit](https://github.com/qianniuspace/mcp-security-audit) | Third party | **Usable with care** | 1.0.4, commit `f8caea6` | 2026-12-14 | [Report](mcp-security-audit-skill-inspection.md) |
