@@ -44,7 +44,7 @@ If the request already answers a question, don't ask it again. If answers confli
 ## S1 — Ground in the Evidence (read-only)
 
 1. **Find the copy sources.** Glob for the project's i18n files — e.g. `**/*.resx`, `**/locales/**/*.json`, `**/i18n/**/*.json`, `**/*.po`, `**/*.xlf`, `**/*.arb`, `**/*.strings`, `**/res/values*/strings.xml`. Identify the base locale file(s) and the other locales. Regional variants that hold only a few overrides (e.g. `en-GB` next to an English base) fall back to the base by design — note them and leave them out of drift. If there is no i18n setup, note it: the audit then covers string literals in templates and components only, and the missing-key / unused-key / locale-drift checks are `not applicable`. In every search, skip generated and build output even if S0 didn't list it — test coverage and report folders, `dist`/`build`, dependency folders, and generated locale bundles.
-2. **Find how keys are referenced.** Read a few call sites to learn the access pattern(s) (e.g. a `t('…')` function, a template filter or binding, generated resource accessors). Write down each pattern as the regex you'll grep for, and note whether accessors are generated from the locale file — S5 needs to know.
+2. **Find how keys are referenced.** Read a few call sites to learn the access pattern(s) (e.g. a `t('…')` function, a template filter or binding, generated resource accessors). Write down each pattern as the regex you'll grep for, and note whether accessors are generated from the locale file — S5 needs to know. Also record whether keys are independent of the source text. They aren't when the base-language text is the key itself (e.g. gettext `_("Save Changes")` with a `.po` msgid, `.strings` files keyed by the English text, natural-language keys in JSON) or the message ID is generated from it (e.g. Angular `i18n` without a custom `@@id`). Record these files or patterns as `text-as-key`; S5 must not change their text.
 3. **Find dynamic keys.** Grep for keys built at runtime (string concatenation, template interpolation, keys taken from data, enums, or model metadata). Also check whether the i18n library appends suffixes at runtime — plural forms (e.g. `_one`/`_other`) or context (e.g. `_<context>`): a referenced stem then covers its suffixed keys, and a stem with only suffixed keys is not missing. Record each pattern with its location — they make "unused" uncertain.
 4. **Find existing rules.** Look for a style guide, glossary, contributor guide, or lint rule that states casing, punctuation, or terminology. Quote what you find; if nothing exists, record `no written rule found`.
 5. **Read any existing report** at the agreed path. Carry over its refs and `wontfix` reasons. In fix-from-report mode, re-read the location of each `accepted` finding to confirm it still applies (mark it `stale` if not), then skip to S5.
@@ -139,11 +139,16 @@ Only findings with `status: accepted` are eligible, except `duplicate` findings,
    - add a missing key to the base locale file.
 
    If S1 found generated resource accessors, a new key or new reference compiles only after the accessors are regenerated. Say so in the diff preview and give the user the regeneration step.
-2. **Checkpoint — show a per-finding diff preview and STOP:**
+
+   If S1 recorded a location as `text-as-key`, changing its text renames the key and every other locale loses its translation. Don't plan that edit: leave the finding `accepted` with the note `text is the key — needs a coordinated change with translators`.
+
+   For each base-locale value that will change, grep every use of its key repository-wide with the S1 reference patterns. If a use falls outside the agreed scope, a dynamic-key pattern from S1 could produce the key, or the uses need different text under the agreed rule (e.g. a heading and a button under title case for headings only), don't plan the edit: leave the finding `accepted` with a note naming the conflicting uses.
+2. **Checkpoint — show a per-finding diff preview, with every use of each changed key, and STOP:**
    ```
    CF-004 [casing] locales/en.json → settings.saveButton
      - "Save Changes"
      + "Save changes"
+     used in: src/settings/settings.html:42 (button), src/profile/edit.html:18 (button)
    ```
    Ask: **Apply these fixes? (apply all / apply a subset by ref / cancel)**. Do not write until approved.
 3. **Apply** only the approved edits, only to the files named in those findings.
@@ -167,7 +172,7 @@ Suggest next steps by name: `design-consistency-audit` for visual consistency (t
 - Detect mode is read-only on source; it writes only the report at the path agreed in S0.
 - Fix mode acts only on `accepted` findings, only after the per-finding diff checkpoint, and edits only the base locale file and the code locations named in those findings.
 - Never edits, adds, or removes keys in non-base locale files — those belong to translators. Drift is reported, not fixed.
-- Never deletes or renames keys — unused keys are reported for the team to remove in their own change.
+- Never deletes or renames keys, including by changing text that is itself the key or the source of a generated message ID — unused keys are reported for the team to remove in their own change.
 - Never picks a casing rule, punctuation rule, or glossary term silently — every rule cites its source (style guide, user, or measured counts).
 - Every finding quotes the exact observed text and its location — no taste-only opinions, no invented glossary terms. A new base-locale key is proposed only for `hardcoded` and `missing-key` findings, follows the existing naming convention, and is applied only through the S5 diff checkpoint.
 - Does not rewrite copy for tone, translate text, or change visuals or behaviour.

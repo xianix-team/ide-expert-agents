@@ -187,7 +187,7 @@
         },
         "ui-copy-consistency-audit": {
           "title": "UI Copy Consistency Audit",
-          "whenToUse": "Auditing a product's user-facing text against one agreed casing rule and its own i18n files — casing, terminology, punctuation, hardcoded strings, missing and unused translation keys, and optional locale drift — with a gated fix mode that edits only the base locale file and the code strings named in accepted findings, and never deletes or renames keys or touches other locales"
+          "whenToUse": "Auditing a product's user-facing text against one agreed casing rule and its own i18n files — casing, terminology, punctuation, hardcoded strings, missing and unused translation keys, and optional locale drift — with a gated fix mode"
         },
         "design-concept-lab": {
           "title": "Design Concept Lab",

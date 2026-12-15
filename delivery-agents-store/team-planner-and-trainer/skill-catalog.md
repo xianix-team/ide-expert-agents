@@ -61,6 +61,7 @@ Every skill and runbook in the library, by store. Each line gives the skill's au
 - `competitive-analysis` (A: High, HJ: Medium) — Building the competitive picture for a pitch — competitor matrix, positioning, and differentiation opportunities from public research
 - `prototype-builder` (A: High, HJ: Low) — Need something to click through — scaffolds a clickable Vite+React+Tailwind demo with mock data in an isolated folder
 - `design-consistency-audit` (A: High, HJ: Medium) — Auditing a built UI against the project's own design tokens for theme/token/contrast/a11y/spacing/UX consistency, with a gated fix mode
+- `ui-copy-consistency-audit` (A: High, HJ: Medium) — Auditing a product's user-facing text against one agreed casing rule and its own i18n files — casing, terminology, punctuation, hardcoded strings, missing and unused translation keys, and optional locale drift — with a gated fix mode
 - `design-concept-lab` (A: Medium, HJ: High) — Need a few design directions for a screen or flow — generates distinct rendered mockup variants against the project's own tokens and stops for the engineer to pick one
 - `ixd-review` (A: High, HJ: Medium) — Heuristic interaction-design review of a product, flow, or prototype from screenshots, files, or a live URL — evidence-backed, prioritised recommendations
 - `design-rationale` (A: High, HJ: Medium) — After design-consistency-audit findings are resolved — turns them into a factual, customer-facing Design Decision Record
