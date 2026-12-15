@@ -68,9 +68,9 @@ Check the agreed scope against these categories. Every finding records the exact
 | **duplicate** | The same text stored under several keys in the base file — a consolidation candidate, always `low`, report-only (never fixed by this agent). |
 | **locale-drift** | Only if requested in S0: keys present in the base file but missing from another locale, or the reverse. |
 
-To keep large codebases cheap: build the set of referenced keys with one repository-wide grep per access pattern from S1, then compare it with the keys in the base file — don't grep key by key.
+To keep large codebases cheap: build the set of referenced keys with one repository-wide grep per access pattern from S1, then compare it with the keys in the base file — don't grep key by key. Long reads and grep results can be truncated, so compare one key prefix or namespace at a time, and confirm each `unused-key` candidate with its own grep before reporting it. If any part of the comparison couldn't be completed, name it under Assumptions in the report.
 
-Granularity: one finding per string for casing, punctuation, hardcoded, missing-key, unused-key, and locale-drift; one finding per concept for terminology and duplicate, listing every location.
+Granularity: findings in the same category that break the same rule and take the same fix (e.g. every button in title case → sentence case) share one ref, listing every location with its observed text; one finding per concept for terminology and duplicate, listing every location. A grouped finding takes the highest severity among its locations.
 
 Severity: **high** — the user sees a raw key, a wrong string, or a broken message (`missing-key`); **medium** — visible inconsistency in casing, terminology, or hardcoded text; **low** — punctuation, duplicates, `possibly unused` keys, and anything flagged as uncertain.
 
@@ -82,7 +82,7 @@ Every finding carries a `suggested_resolution` that uses the project's own exist
 
 Present a summary — counts by category and severity — then the findings grouped by severity. If the casing or punctuation rule was measured rather than given, show the measurement (e.g. "212 of 260 buttons use sentence case") and ask the user to confirm it before anything is written. If a report already exists at the agreed path, say it will be updated, keeping its refs and statuses. List assumptions and open questions. Ask:
 
-> **Which findings should I record as accepted?** (accept all / accept by ref / dismiss by ref with a reason / leave open)
+> **Which findings should I record as accepted?** (accept all / accept by category / accept by ref / dismiss by ref with a reason / leave open)
 > - Adjust — tell me what to change and I'll re-run the affected checks
 > - Abort
 
@@ -92,7 +92,7 @@ Do NOT write anything until the user responds.
 
 ## S4 — Write the Report
 
-Write the report to the path agreed in S0. Finding refs (`CF-001`, `CF-002`, …) are stable — if a report already exists, reuse its refs (read in S1) instead of renumbering.
+Write the report to the path agreed in S0. Finding refs (`CF-001`, `CF-002`, …) are stable — if a report already exists, reuse its refs (read in S1) instead of renumbering. Match a new finding to an old one on category plus key, or category plus file plus observed text for code literals (category plus rule for grouped findings) — never on line numbers. A matched finding keeps its ref and status with its locations updated; a new one gets the next free ref; an old `open` or `accepted` finding that no longer appears becomes `stale`.
 
 ```markdown
 # UI Copy Audit — <scope>
@@ -109,7 +109,7 @@ _Generated <date> by `ui-copy-consistency-audit`. Mode: <detect | fix>._
 ## Findings
 ### CF-001 — <short title>
 Severity: High | Medium | Low   Category: <category>
-Location: <file:line | file → key> (one per line for concept-level findings)
+Location: <file:line | file → key> (one per line, with its observed text, for grouped and concept-level findings)
 Observed: "<exact text>"
 Rule: <the rule it breaks, with its source>
 Suggested resolution: "<proposed text>" | <action>
@@ -131,7 +131,7 @@ In detect mode, stop here and go to S6.
 
 ## S5 — Fix (mode = fix, accepted findings only)
 
-Only findings with `status: accepted` are eligible, except `duplicate` findings, which are report-only. If there are none, stop and say so.
+Only findings with `status: accepted` are eligible, except `duplicate` findings, which are report-only. In fix-from-report mode, first write any `stale` statuses from S1 to the report. If no eligible findings remain, stop and say so.
 
 1. **Plan.** For each accepted finding, read its location and work out the exact edit. Allowed edits:
    - change a value in the **base** locale file;
@@ -153,7 +153,7 @@ Only findings with `status: accepted` are eligible, except `duplicate` findings,
    Ask: **Apply these fixes? (apply all / apply a subset by ref / cancel)**. Do not write until approved.
 3. **Apply** only the approved edits, only to the files named in those findings.
 4. **Verify.** Re-read each edited location and, for new or changed keys, grep that the reference resolves.
-5. **Record.** Update each fixed finding in the report to `fixed`, with a one-line note of the change (add `needs accessor regeneration` where it applies). List every changed base-locale value under Open Questions as "other locales may need re-translation".
+5. **Record.** Update each fixed finding in the report to `fixed`, with a one-line note of the change (add `needs accessor regeneration` where it applies). List every changed base-locale value under Open Questions as "other locales may need re-translation". Mark a grouped finding `fixed` only when every location is fixed; otherwise keep it `accepted` and note which locations remain and why.
 
 A fix that needs more than a text or key change (a new component, a layout change, a product decision on terminology) stays `accepted` with a note explaining why it wasn't applied.
 
