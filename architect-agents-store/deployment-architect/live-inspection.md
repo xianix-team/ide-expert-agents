@@ -28,6 +28,19 @@ Check first. If the check fails, give the engineer the login command to run them
 | Azure DevOps | `az devops configure --list` | `az devops login`; needs the `azure-devops` extension. Ask before `az extension add` |
 | GitLab | `glab auth status` | `glab auth login` |
 
+### Can the identity write?
+
+Run after the login check, for the identity it returned (S3). Roles held through a group or a permission set count too.
+
+| Cloud | Query | Write-capable if it includes |
+|---|---|---|
+| Azure | `az role assignment list --assignee <USER_OR_SP> --all --include-groups --query "[].{role:roleDefinitionName, scope:scope}" --output json` | Owner, Contributor, User Access Administrator, or any `* Contributor` role on the subscription or the in-scope resource groups |
+| AWS | Read the caller ARN from `get-caller-identity`. An SSO role (`AWSReservedSSO_<PermissionSet>_…`) names its permission set. For any other role: `aws iam list-attached-role-policies --role-name <ROLE> --output json` and `aws iam list-role-policies --role-name <ROLE> --output json` | `AdministratorAccess`, `PowerUserAccess`, or any policy or permission set that isn't read-only. Inline policies are listed by name only: unless their names make it clear, treat them as "can't tell" |
+| GCP | `gcloud projects get-iam-policy <PROJECT_ID> --flatten="bindings[].members" --filter="bindings.members:<ACCOUNT>" --format="value(bindings.role)"` | `roles/owner`, `roles/editor`, or any admin or writer role. Roles inherited from the folder or organisation, or held through a group, don't show here, so treat a short list as "can't tell" |
+| Kubernetes | `kubectl auth can-i --list` (above) | `*` verbs, or `create`, `update`, `patch`, or `delete` on workloads |
+
+If a query is denied or the result is unclear, the answer is "can't tell".
+
 ---
 
 ## Azure

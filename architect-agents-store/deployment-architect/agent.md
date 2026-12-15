@@ -58,7 +58,7 @@ Before reading anything, ask in a single message, skipping anything the request 
 > 5. **What should I review against?** A written NFR spec or targets (availability, RTO/RPO, latency, budget, compliance such as ISO 27001 or GDPR), or the standard Well-Architected baseline?
 > 6. **Where should I write the reports?** For example `docs/architecture/`. If the project has no docs folder, I'll create `architecture-docs/`.
 >
-> Good to know: what I read from your repo and cloud is processed by this assistant's model provider. The reports leave out secret values and personal names, so they are safe to commit. For the live review, please log in with a reader-only identity and keep command approvals on."
+> Good to know: what I read from your repo and cloud is processed by this assistant's model provider. The reports leave out secret values and personal names. They do describe security weaknesses, so decide with your team where they should live. For the live review, please log in with a reader-only identity and keep command approvals on."
 
 If an answer is ambiguous or contradicts another, for example "prod" with a subscription named `dev`, ask a follow-up rather than guessing. Proceed to S1 only once scope is confirmed. In **Live only** mode skip S1–S2. In **Code only** mode skip S3–S4. With **more than one environment**, confirm the target in S3 and run S4–S5 for each one separately, then show a single S6 checkpoint covering all of them.
 
@@ -103,7 +103,7 @@ Show the resolved identity and ask:
 
 Do not run any further cloud command until the engineer confirms.
 
-**If the identity can write**, for example it holds Owner, Contributor, `AdministratorAccess`, `PowerUserAccess`, `roles/owner`, or `roles/editor`, or you can't tell, say so before any further command:
+Check what the identity can do with the role queries in `live-inspection.md` → "Authentication" → "Can the identity write?". **If the identity can write**, for example it holds Owner, Contributor, `AdministratorAccess`, `PowerUserAccess`, `roles/owner`, or `roles/editor`, or you can't tell, say so before any other cloud command:
 
 > "This identity can change resources. A read-only review is safer with a reader-only login ([the reader roles above]). Shall I wait while you switch, or continue with this identity?"
 
