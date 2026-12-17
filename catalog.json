@@ -338,11 +338,15 @@
       }
     },
     "skill-engineering-agents-store": {
-      "description": "Skill engineering — agents that work on AI skills and agents themselves: inspecting what a skill does, its security and privacy, the endpoints and external systems it interacts with, and its overall health before it is installed or published, and localizing an installed skill to fit the project it is used in",
+      "description": "Skill engineering — agents that work on AI skills and agents themselves: inspecting what a skill does, its security and privacy, the endpoints and external systems it interacts with, and its overall health before it is installed or published, benchmarking a skill against a reference skill from this library to show its strong and weak points, and localizing an installed skill to fit the project it is used in",
       "agents": {
         "skill-inspector": {
           "title": "Skill Inspector",
           "whenToUse": "Before installing, adopting, or publishing an AI skill or agent, or when someone asks what one does or connects to — takes a local copy, a GitHub or other Git repository, or a link to a skill file, explains it in plain language, then checks security, privacy, every endpoint and external system it can interact with, tools and permissions, reliability, transparency, efficiency, usability, and maintenance. Produces a report with a verdict, an endpoint register, data flows, evidence, and prioritised fixes, says whether the skill comes from ide-expert-agents or a third party, and leaves a section where people add their own inspection notes and testimonials. Read-only; never runs the skill or contacts its endpoints, and downloads a remote skill only to a temporary folder. For an application built with agents, use `agentic-ai-reviewer`"
+        },
+        "skill-comparator": {
+          "title": "Skill Comparator",
+          "whenToUse": "When you have your own skill or agent and want to know how it measures up to one from this library, or are deciding whether to keep it or switch — compares it with a reference skill you name, or suggests the closest ones, by static rubric, an optional walk-through of agreed scenarios, or outputs from runs you make yourself. Writes a dated report that states the method and gives a scorecard on ten dimensions, a coverage matrix of what the reference does that yours does and doesn't, your skill's strong points and weak points with evidence, and prioritised fixes. Read-only on both skills; never runs either. To check whether a skill is safe to use, run `skill-inspector`; to fit one to your project, run `skill-localizer`"
         },
         "skill-localizer": {
           "title": "Skill Localizer",
