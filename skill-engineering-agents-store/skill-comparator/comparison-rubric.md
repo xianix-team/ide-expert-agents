@@ -51,7 +51,7 @@ For each item, mark the candidate:
 | **Partial** | It does part of it, or only says it should without saying how |
 | **Missing** | Not found after reading the candidate's relevant stages |
 | **Out of scope** | Outside the part agreed in S0. Leave it out of the counts |
-| **By design** | The candidate's own text says it leaves this out on purpose, and the user agreed in S0 not to count it. Cite the candidate's wording, and leave it out of the counts |
+| **By design** | The candidate's own text says it leaves this out on purpose, and the user agreed at the S2 checkpoint not to count it. Cite the candidate's wording, and leave it out of the counts |
 
 Count coverage as `Covered + half of Partial`, divided by all items not out of scope or by design.
 

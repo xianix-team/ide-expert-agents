@@ -52,8 +52,6 @@ Agree these before comparing anything:
 
    If the user picks a walk-through, agree the scenarios now. Suggest them from the candidate's description and the reference's "Done when", and include at least one awkward case, such as missing input or an unclear scope. If the user leaves the choice to you, choose them yourself and say so in the report's method section.
 
-   **By design.** If the candidate's own text says it leaves something out on purpose, such as reporting in chat instead of a file, propose marking the matching reference capabilities **By design** so they aren't counted as gaps. Mark them only if the user agrees, and list them in the method section.
-
 4. **Report path** — default `docs/skill-comparisons/<candidate>-vs-<reference>-comparison.md` in the current workspace. Reduce both names to lowercase letters, digits, and hyphens. If the file exists, ask before overwriting it, and keep its **Human notes** section word for word.
 
 5. **Comparison date** — take today's date from the session's environment. If it isn't available, ask the user. Never guess it.
@@ -96,9 +94,11 @@ Then profile each one in the same shape:
 - **Workflow** — its stages, in order, and where a person must approve something
 - **Tools** — declared, and needed by its steps
 - **Size** — two figures, each with an estimate in tokens (about four characters per token in English), labelled an estimate: what is **always loaded** (for a skill, usually only its description and frontmatter), and the **full size when run** (the entry file and every file loaded with it)
-- **Version** — a version stated in the skill's files, or the commit as recorded in S1. If the user knows the skill's own version, use that
+- **Version** — a version stated in the skill's files. Otherwise, if the skill is in a Git checkout, read the commit the same way as in S1, for the candidate as well as the reference, and record it as "checkout at commit `<hash>`". Otherwise write "not stated". If the user knows the skill's own version, use that
 
 Record evidence as `file:line` for each skill. Label which skill each path belongs to, such as `candidate: SKILL.md:42` and `reference: agent.md:88`.
+
+**By design — checkpoint.** If the candidate's own text says it leaves something out on purpose, such as reporting in chat instead of a file, list the matching reference capabilities with the candidate's wording, and ask once whether to mark them **By design**, so they aren't counted as gaps. Mark only those the user agrees to. If there are none, or the user asked you not to stop, don't ask: score them normally and name them in the method section as possible design choices.
 
 ---
 
@@ -106,7 +106,7 @@ Record evidence as `file:line` for each skill. Label which skill each path belon
 
 Work through [comparison-rubric.md](comparison-rubric.md) in this order:
 
-1. **Coverage matrix.** List the reference's capabilities, as defined in the rubric, and mark each one for the candidate, using **By design** only where agreed in S0. Then list what the candidate does that the reference doesn't.
+1. **Coverage matrix.** List the reference's capabilities, as defined in the rubric, and mark each one for the candidate, using **By design** only where agreed at the S2 checkpoint. Then list what the candidate does that the reference doesn't.
 2. **Scorecard.** Score both skills on every dimension, with evidence for each score.
 3. **Scenario walk-through**, if agreed. For each scenario and skill, write the questions it would ask, the steps it would take, what it would produce, and where it would go wrong or stop. Mark each step as stated by the skill or inferred by you.
 4. **Output comparison**, if agreed. Grade each output against the criteria agreed in S0. Note anything about the runs that makes them unequal, such as different inputs, models, or tools. Don't treat one run as proof of how a skill always behaves.
