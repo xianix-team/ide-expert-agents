@@ -50,7 +50,9 @@ Agree these before comparing anything:
    | **Scenario walk-through** | Two to five realistic tasks are agreed. For each, trace what each skill's instructions would make an assistant do and produce, step by step, without running either | Offered |
    | **Output comparison** | The user runs each skill themselves, in separate fresh sessions, on the same task and inputs, and gives you both outputs. You grade the outputs against agreed criteria | Only if the user has, or will make, the runs |
 
-   If the user picks a walk-through, agree the scenarios now. Suggest them from the candidate's description and the reference's "Done when", and include at least one awkward case, such as missing input or an unclear scope.
+   If the user picks a walk-through, agree the scenarios now. Suggest them from the candidate's description and the reference's "Done when", and include at least one awkward case, such as missing input or an unclear scope. If the user leaves the choice to you, choose them yourself and say so in the report's method section.
+
+   **By design.** If the candidate's own text says it leaves something out on purpose, such as reporting in chat instead of a file, propose marking the matching reference capabilities **By design** so they aren't counted as gaps. Mark them only if the user agrees, and list them in the method section.
 
 4. **Report path** — default `docs/skill-comparisons/<candidate>-vs-<reference>-comparison.md` in the current workspace. Reduce both names to lowercase letters, digits, and hyphens. If the file exists, ask before overwriting it, and keep its **Human notes** section word for word.
 
@@ -70,7 +72,7 @@ Take the reference from the first of these that is available, and record which o
 
 | Source | How | Basis to record |
 |---|---|---|
-| A checkout of ide-expert-agents | Read `<store>/<name>/` — the entry file and every `.md` file beside it | "Local checkout". For the commit, read `.git/HEAD`, then the ref file or `packed-refs` it points to. If you can't, write "commit not read" |
+| A checkout of ide-expert-agents | Read `<store>/<name>/` — the entry file and every `.md` file beside it | "Local checkout". For the commit, read `.git/HEAD`, then the ref file or `packed-refs` it points to, and record it as "checkout at commit `<hash>`": it is the commit of the whole checkout, not necessarily when the skill last changed. If you can't read it, write "commit not read" |
 | The ide-expert-agents MCP server | Call `get_agent` with the reference's name. The result has the entry file and its supporting files joined together | "Served by the ide-expert-agents MCP server". Version not stated, unless the result gives one |
 | An installed copy in the workspace | Read it like a checkout | "Installed copy". If its name ends in `-localized`, or it has a `skill-localizer` stamp, it has been changed for one project: say so, and suggest the library version instead |
 
@@ -93,7 +95,8 @@ Then profile each one in the same shape:
 - **Inputs and outputs** — what it reads, and what it creates, changes, or sends
 - **Workflow** — its stages, in order, and where a person must approve something
 - **Tools** — declared, and needed by its steps
-- **Size** — characters always loaded, and an estimate in tokens (about four characters per token in English), labelled an estimate
+- **Size** — two figures, each with an estimate in tokens (about four characters per token in English), labelled an estimate: what is **always loaded** (for a skill, usually only its description and frontmatter), and the **full size when run** (the entry file and every file loaded with it)
+- **Version** — a version stated in the skill's files, or the commit as recorded in S1. If the user knows the skill's own version, use that
 
 Record evidence as `file:line` for each skill. Label which skill each path belongs to, such as `candidate: SKILL.md:42` and `reference: agent.md:88`.
 
@@ -103,7 +106,7 @@ Record evidence as `file:line` for each skill. Label which skill each path belon
 
 Work through [comparison-rubric.md](comparison-rubric.md) in this order:
 
-1. **Coverage matrix.** List the reference's capabilities, as defined in the rubric, and mark each one for the candidate. Then list what the candidate does that the reference doesn't.
+1. **Coverage matrix.** List the reference's capabilities, as defined in the rubric, and mark each one for the candidate, using **By design** only where agreed in S0. Then list what the candidate does that the reference doesn't.
 2. **Scorecard.** Score both skills on every dimension, with evidence for each score.
 3. **Scenario walk-through**, if agreed. For each scenario and skill, write the questions it would ask, the steps it would take, what it would produce, and where it would go wrong or stop. Mark each step as stated by the skill or inferred by you.
 4. **Output comparison**, if agreed. Grade each output against the criteria agreed in S0. Note anything about the runs that makes them unequal, such as different inputs, models, or tools. Don't treat one run as proof of how a skill always behaves.
@@ -116,6 +119,8 @@ Then pick out:
 Give each weak point a priority, using the rubric, and a specific fix that names where in the candidate it goes. Point to the reference's wording as an example where it helps, but don't tell the user to copy the reference wholesale: a fix should fit the candidate's purpose.
 
 Before keeping a weak point rated High, re-read both skills' evidence and confirm that the candidate really lacks it, and that it isn't handled under another name or in another file.
+
+**Check every citation.** Before writing the report, re-open each `file:line` you cite and confirm the line says what you claim. Line numbers are easy to get wrong when two skills are read side by side. Correct any that don't match, and if the claim can't be found at all, drop it or mark the score **Not compared**.
 
 ---
 
@@ -132,15 +137,15 @@ _Compared on **<YYYY-MM-DD>** by `skill-comparator` of ide-expert-agents. Method
 |---|---|---|
 | Skill | <name> | <name> |
 | Location | <path, without local user folders> | <store/name, or "MCP server"> |
-| Version | <frontmatter version, commit, or "not stated"> | <commit, or "not stated"> |
+| Version | <stated version, "checkout at commit <hash>", or "not stated"> | <"checkout at commit <hash>", or "not stated"> |
 | Source of the copy | <workspace folder, installed copy, or fetched by skill-inspector> | <local checkout | MCP server | installed copy> |
 | Purpose | <one line> | <one line> |
-| Always-loaded size (estimate) | <n> tokens | <n> tokens |
+| Size (estimate) | <n> tokens always loaded; <n> tokens when run | <n> tokens always loaded; <n> tokens when run |
 
 ## Result                                                      (always)
 <2–4 sentences: how the candidate compares overall, its single biggest strength, its single biggest gap, and what to do first.>
 
-Scorecard: candidate <n>/<max>, reference <n>/<max> (max = 3 × dimensions scored; <list any N/A or not compared>). Coverage of the reference: <n> covered, <n> partial, <n> missing, of <n>. Comparable scope: <Full | Partial — what was compared>.
+Scorecard: candidate <n>/<max>, reference <n>/<max> (max = 3 × dimensions scored; <list any N/A or not compared>). Coverage of the reference: <n> covered, <n> partial, <n> missing, of <n> (<n> by design, not counted). Comparable scope: <Full | Partial — what was compared>.
 
 ## Strong points                                               (always)
 ### 1. <title> — <dimension>
@@ -173,10 +178,11 @@ Scorecard: candidate <n>/<max>, reference <n>/<max> (max = 3 × dimensions score
 
 ## Method                                                      (always)
 - **Date:** <YYYY-MM-DD>
-- **Methods used:** <list>, and why the others weren't
+- **Methods used:** <list>, and why the others weren't. Scenarios: <agreed with the user | chosen by the comparator>
 - **Rubric:** ten dimensions, each scored 0–3, from `skill-comparator` <version, or "version not stated">
-- **Evidence standard:** every score and point cites a file and line that was read
-- **Independence:** the comparator and the reference come from the same library. Both were scored by the same rubric, but treat the result as a structured review, not an independent benchmark
+- **Evidence standard:** every score and point cites a file and line that was read, and every citation was re-checked before writing
+- **By design:** <reference capabilities the candidate leaves out on purpose, with the candidate's own wording, or "none">
+- **Independence:** the comparator and the reference come from the same library<, and so does the candidate>. Both were scored by the same rubric, but treat the result as a structured review, not an independent benchmark
 - **What wasn't compared:** <files not read, external systems, parts of scope left out, and the limits of a static review>
 
 ## Human notes                                                 (always)

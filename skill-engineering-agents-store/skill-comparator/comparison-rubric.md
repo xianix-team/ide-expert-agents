@@ -51,8 +51,9 @@ For each item, mark the candidate:
 | **Partial** | It does part of it, or only says it should without saying how |
 | **Missing** | Not found after reading the candidate's relevant stages |
 | **Out of scope** | Outside the part agreed in S0. Leave it out of the counts |
+| **By design** | The candidate's own text says it leaves this out on purpose, and the user agreed in S0 not to count it. Cite the candidate's wording, and leave it out of the counts |
 
-Count coverage as `Covered + half of Partial`, divided by all items not out of scope.
+Count coverage as `Covered + half of Partial`, divided by all items not out of scope or by design.
 
 **What the candidate adds.** List capabilities the candidate has that the reference doesn't. Say who they help and when. Don't count them in D4: record them as strong points where they're useful.
 
@@ -87,7 +88,7 @@ Record each run's inputs, model, tools, and date, as the user gives them. If the
 | Priority | Use when |
 |---|---|
 | **High** | The candidate scores 0 on D5, D6, D7, or D8, or misses a Required capability that protects the user from harm or wrong output |
-| **Medium** | The candidate scores at least 1 point below the reference on any dimension, or misses or only partly covers a Required capability |
-| **Low** | Missing Optional capabilities, wording, efficiency, and polish |
+| **Medium** | The candidate scores 2 or more points below the reference on any dimension, or misses or only partly covers a Required capability |
+| **Low** | The candidate scores 1 point below the reference on a dimension, with no Required capability behind it, or misses Optional capabilities; wording, efficiency, and polish |
 
 When a weak point fits more than one row, use the highest. Merge weak points that have the same cause.
