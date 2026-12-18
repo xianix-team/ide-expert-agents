@@ -9,6 +9,8 @@ tools:
   - Edit
   - Bash
   - WebFetch
+autonomy: medium
+human-judgement: medium
 ---
 
 # .NET Version Manager Agent

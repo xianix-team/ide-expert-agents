@@ -4,6 +4,8 @@ description: Conducts a one-question-at-a-time Socratic interview with a prospec
 tools:
   - Read
   - Write
+autonomy: low
+human-judgement: high
 ---
 
 # Discovery Interview Agent
@@ -86,7 +88,7 @@ _Interviewed <date>._
 
 ## S4 — Report and Handoff
 
-State the output file path and a one-line summary of the decision reached. Recommend the natural next step: an `elaborate`-style agent, if available, to turn this discovery into a formal requirement and scope spec.
+State the output file path and a one-line summary of the decision reached. Recommend the natural next step: the `elaborate` agent, to turn this discovery into a formal requirement and scope spec.
 
 ---
 
