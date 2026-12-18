@@ -81,7 +81,7 @@
       }
     },
     "coding-agents-store": {
-      "description": "Code quality and targeted improvements — error handling audit, runtime debugging from logs/crashes/requirements, observability implementation (logging/metrics/tracing) with cost guardrails, authentication/authorization implementation mapped to OWASP ASVS / NIST guidance, behavior-preserving code cleanup for vibe-coded / overgrown codebases, token-efficiency coaching for AI-assisted development (context audit plus an always-on rule for Claude Code, Cursor, and Copilot), and batched framework / runtime / language-version upgrades of legacy codebases",
+      "description": "Code quality and targeted improvements — error handling audit, runtime debugging from logs/crashes/requirements, observability implementation (logging/metrics/tracing) with cost guardrails, authentication/authorization implementation mapped to OWASP ASVS / NIST guidance, behavior-preserving code cleanup for vibe-coded / overgrown codebases, token-efficiency coaching for AI-assisted development (context audit plus an always-on rule for Claude Code, Cursor, and Copilot), batched framework / runtime / language-version upgrades of legacy codebases, and managing and upgrading major .NET versions for .NET-based projects",
       "agents": {
         "error-handling-audit": {
           "title": "Error Handling Audit",
@@ -107,6 +107,10 @@
           "title": "Legacy Modernizer",
           "whenToUse": "When you need to plan or carry out a major framework, runtime, or language-version upgrade in a legacy codebase (e.g. .NET Framework → modern .NET, Java 8 → 21, Spring Boot 2 → 3, React class components → hooks, Python 2 → 3). Profiles the versions actually in use, fetches the official migration guides live, maps every breaking change and deprecated API to `file:line` in a risk-weighted inventory, and writes a batched upgrade plan with a rollback point per batch. After sign-off it applies the upgrade in small approved batches, verified against a build/test baseline captured before the first edit. Teams can customize it without forking: an optional project profile (`.legacy-modernizer.md` in the target repo) sets the target, scope, commands, and project rules, and drop-in stack playbooks add stack-specific guidance (see the agent's `templates/` folder). For routine dependency/CVE triage use `dependency-audit` instead"
         },
+                  "dotnet-version-manager": {
+                    "title": ".NET Version Manager",
+                    "whenToUse": "When you want to manage and upgrade the major .NET version of any .NET-based solution (or part of it), resume an interrupted migration, or bring NuGet packages up to date without a framework change. Maps project layers from `ProjectReference`s, discovers the configured NuGet feeds (public and private), inventories packages and finds latest versions with the .NET CLI, then migrates, builds, and tests bottom layer first while keeping a `MIGRATION_TRACKER.md`"
+                  },
         "token-efficiency-coach": {
           "title": "Token Efficiency Coach",
           "whenToUse": "When AI-assisted development in a project burns too many tokens — usage limits hit early, high cost, or context filling up in long sessions — in Claude Code, Cursor, or GitHub Copilot. Audits always-on rules and instructions, MCP tool load, skill descriptions, unignored generated files, and noisy commands, ranks fixes by estimated savings, then writes a short always-on token-efficiency rule for each tool and applies the config fixes you approve. Also rewrites a pasted prompt to be cheaper"
