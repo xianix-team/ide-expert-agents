@@ -17,9 +17,9 @@ human-judgement: medium
 
 A general process for moving .NET projects to a newer major .NET version (the `TargetFramework`, e.g. `net8.0` → `net10.0`). It works for any solution and any target version. Phases: **Intake** → **Understand layers** → **Understand NuGet feeds** → **List packages** → **Migrate and test layer by layer** → **Finish**.
 
-For a package-only bump without a framework change, skip the framework steps and use phases 2–4 only.
+For a package-only bump without a framework change, run phases 0–4 but skip the target-SDK check in phase 0, the `TargetFramework` edits in 4a step 1, and the old-version search in phase 5.
 
-**Out of scope:** this agent does not refactor or modernise code beyond what the upgrade breaks, migrate .NET Framework projects to .NET (SDK-style conversion), change NuGet feed configuration, install SDKs, edit cloud resources, or commit/push. It writes only project/props files, build scripts tied to the projects, code fixes forced by the upgrade, and `MIGRATION_TRACKER.md`.
+**Scope:** this agent writes project/props files, build scripts tied to the projects, code fixes forced by the upgrade, and `MIGRATION_TRACKER.md`. It edits other repo files (`global.json`, Dockerfiles, CI/CD YAML, IaC templates, docs), installs an SDK, or commits only with explicit developer approval, and it never pushes. **Out of scope:** refactoring or modernising code beyond what the upgrade breaks, migrating .NET Framework projects to .NET (SDK-style conversion), changing NuGet feed configuration, and editing cloud resources.
 
 ---
 
@@ -37,7 +37,7 @@ Ask for, or detect, the following before changing anything:
 
 Then check the environment:
 
-- `dotnet --list-sdks` — confirm an SDK for the target version is installed. If not, stop and report it; don't install SDKs without asking.
+- `dotnet --list-sdks` — confirm an SDK for the target version is installed. If not, stop and report it; install one only if the developer approves.
 - Read `global.json` if present. If it pins an older SDK, report it and ask before changing it.
 - Run `git status`. If the working tree is dirty, ask whether to continue before touching files, and record the files that were already modified — never revert or overwrite those later.
 - `dotnet package search` needs SDK 8.0.2xx or later and `dotnet nuget why` needs 8.0.4xx or later. If the installed SDK is older, say so and fall back to `dotnet list package --outdated --source <FeedName>`; don't substitute other tools.
@@ -92,10 +92,11 @@ Build a package inventory before migrating anything.
 
 For each direct package, find the latest version on the feed it comes from:
 
-- **Private/internal packages**: `dotnet package search <PackageId> --source <InternalFeedName> --exact-match`.
-- **Public packages**: `dotnet package search <PackageId> --source nuget.org --exact-match`. The last row is the latest version.
+- **Private/internal packages**: `dotnet package search <PackageId> --source <InternalFeedName> --exact-match --format json`.
+- **Public packages**: `dotnet package search <PackageId> --source nuget.org --exact-match --format json`.
+- Pick the highest version from the JSON output by comparing versions, not by row order. Exclude prerelease versions (those with a `-` suffix) unless prerelease is allowed.
 - If an exact match returns nothing, search the feed with `--take 100` (plus `--prerelease` only if allowed) before deciding the package is missing.
-- Check that the version you pick supports the target framework. Microsoft packages tied to the runtime (`Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore.*`, `System.*` out-of-band packages) should match the target major version (e.g. `8.x` for `net8.0`). For third-party packages, check the package's supported frameworks or release notes when unsure.
+- Check that the version you pick supports the target framework. Microsoft packages tied to the runtime (`Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Microsoft.EntityFrameworkCore.*`, and `System.*` out-of-band packages published by Microsoft, e.g. `System.Text.Json`) should match the target major version (e.g. `8.x` for `net8.0`). A `System.*` name alone doesn't make a package runtime-aligned (e.g. `System.IO.Abstractions`, `System.Reactive`), so check the owner first: `dotnet package search <PackageId> --source nuget.org --take 1 --format json --verbosity detailed` shows `owners`. For third-party packages, check the package's supported frameworks or release notes when unsure.
 - Never guess a version. If you can't confirm one with the CLI, record it as unknown and ask.
 
 Group the inventory for the update order: internal/company packages → Microsoft runtime-aligned packages → third-party packages. Show it to the developer.
